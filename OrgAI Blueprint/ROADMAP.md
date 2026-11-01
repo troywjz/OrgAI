@@ -7,11 +7,11 @@
 | 内容 | 状态 | 已有内容与缺口 |
 |---|---|---|
 | 总体策划 | 初稿 | [全景与内容策划](BLUEPRINT_PLAN.md) 已形成；阅读指南、执行摘要和成熟度模型仍待写 |
-| 技术全景 | 部分初稿 | 已有 [技术地图](docs/01-tech-landscape/01-tech-map.md)、[提示工程/RAG/微调对比](docs/01-tech-landscape/04-prompt-rag-finetune.md) 与 [五类矩形树图试验](docs/01-tech-landscape/13-ai-treemap-plan.md)；树图分值为示意，其余专题待写 |
+| 技术全景 | 部分初稿 | 已有 [技术地图](docs/01-tech-landscape/01-tech-map.md)、[提示工程/RAG/微调对比](docs/01-tech-landscape/04-prompt-rag-finetune.md)、[矩形树图策划](docs/01-tech-landscape/13-ai-treemap-plan.md) 与配套的 [技术点详解八篇](docs/01-tech-landscape/tech-points/README.md)；树图已升级到 v2（8 板块 64 技术点，补算力与运营两层、拆开混轴的板块），分值为示意；其余专题待写 |
 | 应用与组织场景 | 部分初稿 | 已有 [应用地图](docs/02-application-landscape/00-application-map.md)、[优先级方法](docs/03-org-scenarios/06-prioritization.md) 和两张场景卡；其他专题待补 |
 | 案例 | 部分初稿 | 已有 IBM 和英国 DWP 的公开案例卡；正式案例索引、跨案例结论待补 |
 | 评估与治理 | 部分初稿 | 已有价值评估、ROI/TCO 与风险框架；其他专题及具体地域法规待补 |
-| 实施与转型 | 部分初稿 | [AI 全栈视图](docs/04-implementation/00-fullstack-view.md) 已到 v0.5（六个决定、六层解释地图、四类盲区、网关配置、六组判断题、七条起步路径、成本门槛、三期路线），并新增配套[技术栈与实施方案](docs/04-implementation/tech-stack/README.md) 八篇（六层的候选技术与比较、选型流程、已核实的开源许可表、三套参考架构）；实施路线、项目生命周期、团队、采购等小节待写 |
+| 实施与转型 | 部分初稿 | [AI 全栈视图](docs/04-implementation/00-fullstack-view.md) 已到 v0.5（六个决定、六层解释地图、四类盲区、网关配置、六组判断题、七条起步路径、成本门槛、三期路线），并新增配套[技术栈与实施方案](docs/04-implementation/tech-stack/README.md) 十篇（六层的候选技术与比较、选型流程、已核实的开源许可表、三套参考架构、文档智能专题、七类应用方案）；实施路线、项目生命周期、团队、采购等小节待写 |
 | 来源 | 部分初稿 | [来源登记表](references/sources.md) 已登记首批研究、框架和案例；具体法规来源待核实 |
 | PPT | 审阅初稿 | 已制作 15 页[决策者版](slides/orgai-executive-review-v1.pptx)，不是最终对外定稿；其他版本待制作 |
 
