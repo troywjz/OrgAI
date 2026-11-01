@@ -35,3 +35,4 @@
 | S017 | FAQ about Google Trends data；搜索样本及归一化说明 | Google | 持续更新 | [官方帮助](https://support.google.com/trends/answer/4365533?hl=en-GB) | 01 | 已核实 2026-10-30 |
 | S018 | 百度指数帮助；搜索指数及数据口径说明 | 百度 | 持续更新 | [官方帮助](https://index.baidu.com/Helper) | 01 | 已核实 2026-10-30 |
 | S019 | Change the data in an existing chart；PowerPoint 图表数据编辑说明，具体树图版本与嵌入方式仍需测试 | Microsoft | 持续更新 | [官方支持文档](https://support.microsoft.com/en-gb/powerpoint/change-the-data-in-an-existing-chart) | 01 | 已核实 2026-10-30 |
+| S020 | 生成式人工智能服务管理暂行办法；面向境内公众提供生成式AI服务的管理要求，含生成内容标识（第十二条）、舆论属性或社会动员能力服务的安全评估与算法备案（第十七条）；仅内部研发应用未向公众提供的不适用（第二条） | 国家网信办等七部门 | 2023 | [网信办官方全文](http://www.cac.gov.cn/2023-07/13/c_1690898327029107.htm) | 04、08 | 已核实 2026-11-01 |
