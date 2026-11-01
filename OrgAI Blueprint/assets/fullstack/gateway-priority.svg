@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 680 304" role="img">
+<title>网关调度目标的优先级</title>
+<desc>五类调度目标按合规、可用性、能力、成本、负载排序，前两项决定能不能用，后三项决定划不划算。</desc>
+<defs>
+  <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M2 1L8 5L2 9" fill="none" stroke="#888780" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </marker>
+  <style>
+    text{font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;text-rendering:geometricPrecision}
+    .tt{font-size:14px;font-weight:500;fill:#2C2C2A}
+    .tm{font-size:12px;fill:#5F5E5A}
+    .tn{font-size:13px;font-weight:500}
+    .tl{font-size:11px}
+    .num{font-size:11px;font-weight:500;fill:#fff}
+  </style>
+</defs>
+<text class="tt" x="340" y="26" text-anchor="middle">调度目标有五个，顺序不能乱</text>
+<text class="tm" x="340" y="46" text-anchor="middle">前两项决定「能不能用」，后三项决定「划不划算」</text>
+
+<text class="tl" x="40" y="70" fill="#A32D2D">硬约束</text>
+<path d="M40 76h228" fill="none" stroke="#E24B4A" stroke-width="0.5"/>
+<text class="tl" x="330" y="70" fill="#185FA5">优化目标</text>
+<path d="M330 76h302" fill="none" stroke="#378ADD" stroke-width="0.5"/>
+
+<rect x="40" y="86" width="112" height="62" rx="8" fill="#FCEBEB" stroke="#F7C1C1" stroke-width="0.5"/>
+<circle cx="58" cy="106" r="9" fill="#A32D2D"/>
+<text class="num" x="58" y="106" text-anchor="middle" dominant-baseline="central">1</text>
+<text class="tn" x="74" y="106" dominant-baseline="central" fill="#791F1F">合规</text>
+<text class="tl" x="96" y="134" text-anchor="middle" fill="#A32D2D">只走本地</text>
+
+<rect x="160" y="86" width="112" height="62" rx="8" fill="#FAEEDA" stroke="#FAC775" stroke-width="0.5"/>
+<circle cx="178" cy="106" r="9" fill="#854F0B"/>
+<text class="num" x="178" y="106" text-anchor="middle" dominant-baseline="central">2</text>
+<text class="tn" x="194" y="106" dominant-baseline="central" fill="#633806">可用性</text>
+<text class="tl" x="216" y="134" text-anchor="middle" fill="#854F0B">挂了换一个</text>
+
+<rect x="280" y="86" width="112" height="62" rx="8" fill="#E6F1FB" stroke="#B5D4F4" stroke-width="0.5"/>
+<circle cx="298" cy="106" r="9" fill="#185FA5"/>
+<text class="num" x="298" y="106" text-anchor="middle" dominant-baseline="central">3</text>
+<text class="tn" x="314" y="106" dominant-baseline="central" fill="#0C447C">能力</text>
+<text class="tl" x="336" y="134" text-anchor="middle" fill="#185FA5">按任务分派</text>
+
+<rect x="400" y="86" width="112" height="62" rx="8" fill="#E1F5EE" stroke="#9FE1CB" stroke-width="0.5"/>
+<circle cx="418" cy="106" r="9" fill="#0F6E56"/>
+<text class="num" x="418" y="106" text-anchor="middle" dominant-baseline="central">4</text>
+<text class="tn" x="434" y="106" dominant-baseline="central" fill="#085041">成本</text>
+<text class="tl" x="456" y="134" text-anchor="middle" fill="#0F6E56">简单的走小模型</text>
+
+<rect x="520" y="86" width="112" height="62" rx="8" fill="#EAF3DE" stroke="#C0DD97" stroke-width="0.5"/>
+<circle cx="538" cy="106" r="9" fill="#3B6D11"/>
+<text class="num" x="538" y="106" text-anchor="middle" dominant-baseline="central">5</text>
+<text class="tn" x="554" y="106" dominant-baseline="central" fill="#27500A">负载</text>
+<text class="tl" x="576" y="134" text-anchor="middle" fill="#3B6D11">多副本分摊</text>
+
+<path d="M154 117h6" fill="none" stroke="#888780" stroke-width="1" marker-end="url(#ar)"/>
+<path d="M274 117h6" fill="none" stroke="#888780" stroke-width="1" marker-end="url(#ar)"/>
+<path d="M394 117h6" fill="none" stroke="#888780" stroke-width="1" marker-end="url(#ar)"/>
+<path d="M514 117h6" fill="none" stroke="#888780" stroke-width="1" marker-end="url(#ar)"/>
+
+<text class="tm" x="40" y="180">顺序排错的代价不一样</text>
+<rect x="40" y="190" width="600" height="34" rx="6" fill="#FCEBEB" stroke="#F7C1C1" stroke-width="0.5"/>
+<text class="tl" x="54" y="207" fill="#791F1F">成本压过合规</text>
+<text class="tl" x="146" y="207" fill="#501313">为了省钱把敏感请求路由到云端 —— 一次就够成为事故</text>
+<rect x="40" y="230" width="600" height="34" rx="6" fill="#FAEEDA" stroke="#FAC775" stroke-width="0.5"/>
+<text class="tl" x="54" y="247" fill="#633806">可用性压过能力</text>
+<text class="tl" x="158" y="247" fill="#412402">主模型挂了自动降级到能力不足的模型 —— 服务没断，答案质量骤降</text>
+<rect x="40" y="270" width="600" height="34" rx="6" fill="#F1EFE8" stroke="#D3D1C7" stroke-width="0.5"/>
+<text class="tl" x="54" y="287" fill="#444441">负载压过成本</text>
+<text class="tl" x="146" y="287" fill="#2C2C2A">以为在分摊流量，其实每个副本都在各自计费 —— 成本翻倍而吞吐没涨</text>
+</svg>

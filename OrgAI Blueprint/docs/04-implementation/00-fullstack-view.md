@@ -342,6 +342,8 @@
 
 **调度的五种目标。** 多数人把"负载均衡"当成调度全部，实际至少有五种，而且它们的配置会互相打架，需要排优先级。
 
+![调度目标的优先级](../../assets/fullstack/gateway-priority.svg)
+
 | 目标 | 常见做法 | 什么时候需要 | 别做过头 |
 |---|---|---|---|
 | 按可用性 | 同组多后端，失败后换后端重试；连续失败则暂时摘除（熔断），过一会再放回 | 有两个以上后端时 | 重试次数太多会把一次慢请求放大成三次费用 |
@@ -716,6 +718,7 @@ model_group: chat-sensitive       # 涉密场景
 | 四类盲区 | [blind-spots.svg](../../assets/fullstack/blind-spots.svg) | 分层看不见的时间、人、层间、钱 |
 | 一次请求走一遍 | [request-path.svg](../../assets/fullstack/request-path.svg) | 八个环节与每处的常见断点 |
 | 模型网关 | [gateway-routing.svg](../../assets/fullstack/gateway-routing.svg) | 应用、网关、渠道三栏：模型名映射与调度所在位置 |
+| 调度优先级 | [gateway-priority.svg](../../assets/fullstack/gateway-priority.svg) | 五类调度目标的顺序与三种典型冲突 |
 | 部署形态判定 | [deployment-decision.svg](../../assets/fullstack/deployment-decision.svg) | 三个问题导出四种部署倾向的判定流程 |
 | 起步路径 | [four-paths.svg](../../assets/fullstack/four-paths.svg) | 四种常见组织现状对应的先建、暂缓与信号（另三种见 5.5 至 5.7） |
 | 三期路线 | [three-phases.svg](../../assets/fullstack/three-phases.svg) | 三阶段的目标、交付、退出与决策 |
