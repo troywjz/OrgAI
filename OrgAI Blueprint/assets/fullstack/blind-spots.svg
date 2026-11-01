@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 680 504" role="img">
+<title>分层视图的四类盲区</title>
+<desc>分层地图按组件切分，能回答哪块能力归谁建，但答不了时间、人、层间、钱这四件事。</desc>
+<defs>
+  <style>
+    text{font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;text-rendering:geometricPrecision}
+    .tt{font-size:14px;font-weight:500;fill:#2C2C2A}
+    .ts{font-size:12px;fill:#2C2C2A}
+    .tm{font-size:12px;fill:#5F5E5A}
+  </style>
+</defs>
+<text class="tt" x="340" y="26" text-anchor="middle">分层视图的四类盲区</text>
+<text class="tm" x="340" y="46" text-anchor="middle">按组件切能看清结构，看不出下面这四件事</text>
+
+<rect x="40" y="64" width="600" height="44" rx="10" fill="#F1EFE8" stroke="#D3D1C7" stroke-width="0.5"/>
+<text class="tt" x="86" y="86" dominant-baseline="central">分层视图：一张按「组件」切的地图</text>
+<text class="tm" x="624" y="86" text-anchor="end" dominant-baseline="central">它答得了结构，答不了这四件事</text>
+
+<rect x="40" y="124" width="290" height="160" rx="10" fill="#FAEEDA" stroke="#FAC775" stroke-width="0.5"/>
+<text class="tt" x="56" y="150" dominant-baseline="central" fill="#633806">时间 · 会过期</text>
+<text class="ts" x="56" y="188"><tspan fill="#854F0B">看不见　</tspan>分层是空间视图，没有「多久会过期」这一维。</text>
+<text class="ts" x="56" y="224"><tspan fill="#854F0B">事故　</tspan>制度换了，索引没重建，答的还是旧口径。</text>
+<text class="ts" x="56" y="242">六层监控全绿。</text>
+<text class="ts" x="56" y="266"><tspan fill="#854F0B">补　</tspan>每层一份「多久会过期、到期做什么」清单。</text>
+
+<rect x="350" y="124" width="290" height="160" rx="10" fill="#E6F1FB" stroke="#B5D4F4" stroke-width="0.5"/>
+<text class="tt" x="366" y="150" dominant-baseline="central" fill="#0C447C">人 · 谁来做</text>
+<text class="ts" x="366" y="188"><tspan fill="#185FA5">看不见　</tspan>六层里没有「谁做」这一格，默认有人在做。</text>
+<text class="ts" x="366" y="224"><tspan fill="#185FA5">事故　</tspan>网关、评测集、索引重建挂在同一个人身上。</text>
+<text class="ts" x="366" y="242">他一调岗，系统停摆。</text>
+<text class="ts" x="366" y="266"><tspan fill="#185FA5">补　</tspan>每层一行「落在谁头上、他走了怎么办」。</text>
+
+<rect x="40" y="300" width="290" height="160" rx="10" fill="#EEEDFE" stroke="#CECBF6" stroke-width="0.5"/>
+<text class="tt" x="56" y="326" dominant-baseline="central" fill="#3C3489">层间 · 怎么流</text>
+<text class="ts" x="56" y="364"><tspan fill="#534AB7">看不见　</tspan>层与层的交接处，没有任何一层完整负责。</text>
+<text class="ts" x="56" y="400"><tspan fill="#534AB7">事故　</tspan>扫描件解析串了行，模型照着错位数字一本正</text>
+<text class="ts" x="56" y="418">经地答。</text>
+<text class="ts" x="56" y="442"><tspan fill="#534AB7">补　</tspan>一张「一次请求走一遍」的链路图。</text>
+
+<rect x="350" y="300" width="290" height="160" rx="10" fill="#EAF3DE" stroke="#C0DD97" stroke-width="0.5"/>
+<text class="tt" x="366" y="326" dominant-baseline="central" fill="#27500A">钱 · 谁付账</text>
+<text class="ts" x="366" y="364"><tspan fill="#3B6D11">看不见　</tspan>按层算成本，钱却按部门和预算科目花。</text>
+<text class="ts" x="366" y="400"><tspan fill="#3B6D11">事故　</tspan>统一计量要审批，业务嫌麻烦退回个人账号。</text>
+<text class="ts" x="366" y="418">治理动作催生了影子 AI。</text>
+<text class="ts" x="366" y="442"><tspan fill="#3B6D11">补　</tspan>钱从哪来、怎么分摊、谁有权叫停。</text>
+
+<text class="tm" x="340" y="484" text-anchor="middle">这四件事不属于任何一层，补在层里永远补不全</text>
+</svg>
