@@ -11,7 +11,7 @@
 | 应用与组织场景 | 部分初稿 | 已有 [应用地图](docs/02-application-landscape/00-application-map.md)、[优先级方法](docs/03-org-scenarios/06-prioritization.md) 和两张场景卡；其他专题待补 |
 | 案例 | 部分初稿 | 已有 IBM 和英国 DWP 的公开案例卡；正式案例索引、跨案例结论待补 |
 | 评估与治理 | 部分初稿 | 已有价值评估、ROI/TCO 与风险框架；其他专题及具体地域法规待补 |
-| 实施与转型 | 部分初稿 | 新增 [AI 全栈视图](docs/04-implementation/00-fullstack-view.md)：六层获得方式、五组判断题、四条起步路径、成本与门槛；实施路线等其余小节待写 |
+| 实施与转型 | 部分初稿 | [AI 全栈视图](docs/04-implementation/00-fullstack-view.md) 已到 v0.5（六个决定、六层解释地图、四类盲区、网关配置、六组判断题、七条起步路径、成本门槛、三期路线），并新增配套[技术栈与实施方案](docs/04-implementation/tech-stack/README.md) 八篇（六层的候选技术与比较、选型流程、已核实的开源许可表、三套参考架构）；实施路线、项目生命周期、团队、采购等小节待写 |
 | 来源 | 部分初稿 | [来源登记表](references/sources.md) 已登记首批研究、框架和案例；具体法规来源待核实 |
 | PPT | 审阅初稿 | 已制作 15 页[决策者版](slides/orgai-executive-review-v1.pptx)，不是最终对外定稿；其他版本待制作 |
 

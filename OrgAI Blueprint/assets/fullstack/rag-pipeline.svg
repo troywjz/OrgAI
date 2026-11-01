@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 680 468" role="img">
+<title>一次 RAG 请求的完整管线</title>
+<desc>分离线入库与在线问答两条链：入库经接入解析、切分、向量化、索引与权限；问答经问题改写、混合召回、重排拼装、生成与校验。每个环节都可替换技术，也都是故障点，其中解析与重排最容易出问题。</desc>
+<defs>
+  <marker id="ar2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M2 1L8 5L2 9" fill="none" stroke="#888780" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </marker>
+  <style>
+    text{font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;text-rendering:geometricPrecision}
+    .tt{font-size:14px;font-weight:500;fill:#2C2C2A}
+    .tm{font-size:12px;fill:#5F5E5A}
+    .tb{font-size:12px;fill:#2C2C2A}
+    .ts{font-size:10px;fill:#5F5E5A}
+    .tn{font-size:11px;font-weight:500;fill:#2C2C2A}
+    .tl{font-size:11px;fill:#5F5E5A}
+  </style>
+</defs>
+<text class="tt" x="340" y="26" text-anchor="middle">一次 RAG 请求的完整管线</text>
+<text class="tm" x="340" y="46" text-anchor="middle">每个环节都是一个可替换的技术位，也是一个会出错的位置</text>
+
+<text class="tn" x="20" y="84">离线：资料入库（按天或按周跑）</text>
+<rect x="18" y="96" width="146" height="76" rx="8" fill="#FAEEDA" stroke="#FAC775" stroke-width="0.5"/>
+<text class="tb" x="91" y="118" text-anchor="middle">接入与解析</text>
+<text class="ts" x="91" y="138" text-anchor="middle">版式分析 · OCR</text>
+<text class="ts" x="91" y="154" text-anchor="middle">表格还原 · 去噪</text>
+<circle cx="152" cy="108" r="5" fill="#D64545"/>
+
+<path d="M164 134h18" fill="none" stroke="#888780" stroke-width="1" marker-end="url(#ar2)"/>
+<rect x="186" y="96" width="146" height="76" rx="8" fill="#FAEEDA" stroke="#FAC775" stroke-width="0.5"/>
+<text class="tb" x="259" y="118" text-anchor="middle">切分</text>
+<text class="ts" x="259" y="138" text-anchor="middle">按结构切 · 父子块</text>
+<text class="ts" x="259" y="154" text-anchor="middle">标题前缀 · 重叠</text>
+
+<path d="M332 134h18" fill="none" stroke="#888780" stroke-width="1" marker-end="url(#ar2)"/>
+<rect x="354" y="96" width="146" height="76" rx="8" fill="#FAEEDA" stroke="#FAC775" stroke-width="0.5"/>
+<text class="tb" x="427" y="118" text-anchor="middle">向量化</text>
+<text class="ts" x="427" y="138" text-anchor="middle">嵌入模型 · 维度</text>
+<text class="ts" x="427" y="154" text-anchor="middle">批量 · 版本锁定</text>
+
+<path d="M500 134h18" fill="none" stroke="#888780" stroke-width="1" marker-end="url(#ar2)"/>
+<rect x="522" y="96" width="146" height="76" rx="8" fill="#FAEEDA" stroke="#FAC775" stroke-width="0.5"/>
+<text class="tb" x="595" y="118" text-anchor="middle">索引与权限</text>
+<text class="ts" x="595" y="138" text-anchor="middle">向量库 · 元数据</text>
+<text class="ts" x="595" y="154" text-anchor="middle">ACL 同步 · 下架</text>
+
+<text class="tn" x="18" y="210">在线：一次提问（要求秒级返回）</text>
+<path d="M595 172v46" fill="none" stroke="#888780" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#ar2)"/>
+<text class="tl" x="606" y="200">索引被查询</text>
+
+<rect x="18" y="222" width="146" height="76" rx="8" fill="#E6F1FB" stroke="#B5D4F4" stroke-width="0.5"/>
+<text class="tb" x="91" y="244" text-anchor="middle">问题改写</text>
+<text class="ts" x="91" y="264" text-anchor="middle">指代消解 · 术语</text>
+<text class="ts" x="91" y="280" text-anchor="middle">拆分子问题</text>
+
+<path d="M164 260h18" fill="none" stroke="#888780" stroke-width="1" marker-end="url(#ar2)"/>
+<rect x="186" y="222" width="146" height="76" rx="8" fill="#E6F1FB" stroke="#B5D4F4" stroke-width="0.5"/>
+<text class="tb" x="259" y="244" text-anchor="middle">混合召回</text>
+<text class="ts" x="259" y="264" text-anchor="middle">关键词 + 向量</text>
+<text class="ts" x="259" y="280" text-anchor="middle">取前 30 至 50 条</text>
+
+<path d="M332 260h18" fill="none" stroke="#888780" stroke-width="1" marker-end="url(#ar2)"/>
+<rect x="354" y="222" width="146" height="76" rx="8" fill="#E6F1FB" stroke="#B5D4F4" stroke-width="0.5"/>
+<text class="tb" x="427" y="244" text-anchor="middle">重排与拼装</text>
+<text class="ts" x="427" y="264" text-anchor="middle">重排模型 · 取前 5</text>
+<text class="ts" x="427" y="280" text-anchor="middle">超长按优先级截断</text>
+<circle cx="488" cy="234" r="5" fill="#D64545"/>
+
+<path d="M500 260h18" fill="none" stroke="#888780" stroke-width="1" marker-end="url(#ar2)"/>
+<rect x="522" y="222" width="146" height="76" rx="8" fill="#E6F1FB" stroke="#B5D4F4" stroke-width="0.5"/>
+<text class="tb" x="595" y="244" text-anchor="middle">生成与校验</text>
+<text class="ts" x="595" y="264" text-anchor="middle">结构化输出</text>
+<text class="ts" x="595" y="280" text-anchor="middle">引用核对 · 兜底</text>
+
+<rect x="18" y="324" width="650" height="94" rx="10" fill="#FBFAF7" stroke="#E3E1D9" stroke-width="0.5"/>
+<text class="tn" x="32" y="346">两处最常出问题的地方（图中红点）</text>
+<text class="tl" x="32" y="368">① 接入与解析：扫描件、合并单元格、双栏版式。解析错，后面每一步都在错的地基上做得很认真，而且错得看不出来。</text>
+<text class="tl" x="32" y="390">⑦ 重排与拼装：召回十条只塞进三条，效果等于只召回三条；账面上的召回率却很好看。</text>
+<text class="tl" x="32" y="410">判断办法：抽查二十份真实资料的解析结果；让业务人员问一个真实问题，再问他答案来自哪份资料。</text>
+
+<text class="tm" x="18" y="444">离线链路决定"能不能找到"，在线链路决定"用得好不好"。两条链分开评测，才能分清是检索没找到，还是模型用错了。</text>
+<text class="tm" x="18" y="462">各环节的候选技术与参数见第 2 篇（数据与知识）；生成环节的模型选择见第 3 篇。</text>
+</svg>
