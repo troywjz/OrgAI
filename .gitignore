@@ -12,6 +12,9 @@ desktop.ini
 .idea/
 *.swp
 
+# 本地助手的工作记录
+.workbuddy/
+
 # Python / Node（后续技术模块使用）
 __pycache__/
 *.py[cod]
@@ -40,3 +43,4 @@ data/private/
 build/
 dist/
 *.log
+OrgAI Blueprint/slides/src/work/

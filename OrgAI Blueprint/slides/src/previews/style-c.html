@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>style c</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:1920px;height:1080px;overflow:hidden}
+  .stage{position:relative;width:1920px;height:1080px;background:#E9EEF2;
+    background-image:repeating-linear-gradient(0deg,rgba(36,69,92,.09) 0 1px,transparent 1px 32px),
+                     repeating-linear-gradient(90deg,rgba(36,69,92,.09) 0 1px,transparent 1px 32px);}
+  .frame{position:absolute;left:96px;top:88px;width:1728px;height:904px;border:1px solid rgba(36,69,92,.45)}
+  .tick{position:absolute;left:96px;top:88px;width:1728px;height:904px}
+  .sy{position:absolute;left:128px;top:120px;width:760px;font-family:"Consolas";font-size:19px;letter-spacing:1.5px;color:#4E7188}
+  .t1{position:absolute;left:128px;top:246px;width:1000px;font-family:"HarmonyOS Sans SC";font-weight:700;font-size:112px;line-height:1.14;color:#1B3446}
+  .sub{position:absolute;left:132px;top:520px;width:900px;font-family:"Noto Sans SC";font-size:40px;color:#2E5873}
+  .t3{position:absolute;left:132px;top:600px;width:830px;font-family:"Noto Sans SC";font-size:25px;line-height:1.9;color:#4E7188}
+  .meta{position:absolute;left:132px;top:906px;width:900px;font-family:"Consolas";font-size:19px;color:#4E7188}
+  .stack{position:absolute;left:1216px;top:150px;width:560px;height:760px}
+</style></head>
+<body><div class="stage">
+  <div class="frame"></div>
+  <div class="sy">FIG. 01 — LAYER MAP ／ 全栈分层示意</div>
+  <div class="t1">组织 AI<br>全栈视图</div>
+  <div class="sub">部署与应用策划方案</div>
+  <div class="t3">六层解释钱花在哪、风险出在哪；<br>六个决定解释该谁拍板、错了能不能改。</div>
+  <div class="meta">REV 0.5 / 2026-11-01 / 内部讨论稿</div>
+  <svg class="stack" viewBox="0 0 560 760" fill="none">
+    <g stroke="#2E5873" stroke-width="1.4">
+      <rect x="0" y="0" width="470" height="104" fill="rgba(255,255,255,.66)"/>
+      <rect x="0" y="128" width="470" height="104" fill="rgba(255,255,255,.5)"/>
+      <rect x="0" y="256" width="470" height="104" fill="rgba(255,255,255,.34)"/>
+      <rect x="0" y="384" width="470" height="104" fill="rgba(255,255,255,.22)"/>
+      <rect x="0" y="512" width="470" height="104" fill="rgba(255,255,255,.12)"/>
+      <rect x="0" y="640" width="560" height="104" fill="none" stroke-dasharray="6 5" stroke="#B23A1E"/>
+    </g>
+    <g font-family="Noto Sans SC" font-size="26" fill="#1B3446">
+      <text x="26" y="60">应用层</text><text x="26" y="188">服务层</text><text x="26" y="316">模型层</text>
+      <text x="26" y="444">数据层</text><text x="26" y="572">算力层</text>
+      <text x="26" y="700" fill="#B23A1E">运营层 · 贯穿</text>
+    </g>
+    <g font-family="Consolas" font-size="17" fill="#4E7188">
+      <text x="360" y="58">01</text><text x="360" y="186">02</text><text x="360" y="314">03</text>
+      <text x="360" y="442">04</text><text x="360" y="570">05</text><text x="450" y="698">0贯穿</text>
+    </g>
+  </svg>
+</div></body></html>

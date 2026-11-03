@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>组织 AI 全栈视图 · 决策者版</title>
+<style>
+/* ============================================================
+   FIXED 16:9 STAGE — viewport-base.css（技能强制基线，完整内联）
+   ============================================================ */
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#2A2724}
+.deck-viewport{position:fixed;inset:0;overflow:hidden;background:#2A2724}
+.deck-stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;transform-origin:0 0;background:#F5F2EA}
+.slide{position:absolute;inset:0;width:1920px;height:1080px;overflow:hidden;display:block;visibility:hidden;opacity:0;pointer-events:none;background:#F5F2EA}
+.slide.active,.slide.visible{visibility:visible;opacity:1;pointer-events:auto;z-index:1}
+img,video,canvas,svg{max-width:100%;max-height:100%}
+.deck-controls{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:1000;font-family:Consolas,monospace;font-size:13px;color:#8A8378;letter-spacing:1px}
+@media print{
+  html,body{width:1920px;height:auto;overflow:visible;background:#fff}
+  .deck-viewport{position:static;overflow:visible;background:#fff}
+  .deck-stage{position:static;width:auto;height:auto;transform:none!important;background:none}
+  .slide{position:relative;display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;width:1920px;height:1080px;break-after:page;page-break-after:always}
+  .slide:last-child{break-after:auto;page-break-after:auto}
+  .deck-controls{display:none!important}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.2s!important}}
+
+/* ============================================================
+   DESIGN SYSTEM — 「纸感编辑」：米白纸纹 / 衬线大标题 / 朱红细线
+   ============================================================ */
+:root{
+  --paper:#F5F2EA; --ink:#1C1B19; --muted:#6B655A; --deep:#8A8378;
+  --hair:#D9D3C5; --hair2:#E6E1D4; --accent:#B23A1E; --accent-soft:#F2E3DC;
+  --card:#FFFDF8; --soft:#EDE9DE; --lines:rgba(28,27,25,.055);
+}
+.stage-wrap{position:relative;width:1920px;height:1080px;overflow:hidden}
+.grid{position:absolute;left:0;top:0;width:1920px;height:1080px}
+
+/* 文字基础 */
+.mono{font-family:Consolas,"Courier New",monospace}
+.serif{font-family:"Noto Serif SC",serif}
+.sans{font-family:"Noto Sans SC",sans-serif}
+.kick{position:absolute;font-family:Consolas,monospace;font-size:19px;color:var(--deep)}
+.pg{position:absolute;font-family:Consolas,monospace;font-size:19px;color:var(--deep);text-align:right}
+.sec{position:absolute;font-family:Consolas,monospace;font-size:18px;color:var(--accent)}
+.h1{position:absolute;font-family:"Noto Serif SC",serif;font-weight:700;font-size:62px;line-height:1.32;color:var(--ink)}
+.h1-l{font-size:78px;line-height:1.24}
+.lead{position:absolute;font-family:"Noto Sans SC",sans-serif;font-size:29px;line-height:1.72;color:var(--muted)}
+.body{position:absolute;font-family:"Noto Sans SC",sans-serif;font-size:22px;line-height:1.68;color:var(--muted)}
+.tiny{position:absolute;font-family:"Noto Sans SC",sans-serif;font-size:17px;line-height:1.6;color:var(--deep)}
+.footline{position:absolute;height:1px;background:var(--hair)}
+.foot{position:absolute;font-family:Consolas,monospace;font-size:17px;color:var(--deep)}
+
+/* 卡片与条带 */
+.card{position:absolute;background:var(--card);border:1px solid var(--hair);border-radius:3px}
+.card-warm{position:absolute;background:var(--soft);border:1px solid var(--hair);border-radius:3px}
+.card-head{position:absolute;font-family:"Noto Serif SC",serif;font-weight:700;font-size:27px;line-height:1.35;color:var(--ink)}
+.card-body{position:absolute;font-family:"Noto Sans SC",sans-serif;font-size:20px;line-height:1.7;color:var(--muted)}
+.rule{position:absolute;height:3px;background:var(--accent)}
+.band{position:absolute;background:var(--card);border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+.th{position:absolute;font-family:Consolas,monospace;font-size:17px;color:var(--deep)}
+.td{position:absolute;font-family:"Noto Sans SC",sans-serif;font-size:20px;line-height:1.55;color:var(--ink)}
+.td-m{position:absolute;font-family:"Noto Sans SC",sans-serif;font-size:20px;line-height:1.55;color:var(--muted)}
+.td-b{position:absolute;font-family:"Noto Sans SC",sans-serif;font-weight:700;font-size:21px;line-height:1.5;color:var(--ink)}
+.chip{position:absolute;background:var(--soft);border:1px solid var(--hair);border-radius:2px}
+.chip-t{position:absolute;font-family:Consolas,monospace;font-size:16px;color:var(--muted)}
+
+/* 流式卡片：内部按文档流排布，标题换行也不会压到正文 */
+.flow{box-sizing:border-box;padding:34px 36px}
+.flow .fh{position:static;width:auto;font-family:"Noto Serif SC",serif;font-weight:700;font-size:26px;line-height:1.45;color:var(--ink)}
+.flow .fb{position:static;width:auto;margin-top:14px;font-family:"Noto Sans SC",sans-serif;font-size:19px;line-height:1.72;color:var(--muted)}
+.flow .fb + .fb{margin-top:2px}
+.flow .fn{position:static;width:auto;margin-top:12px;font-family:Consolas,monospace;font-size:16px;line-height:1.6;color:var(--deep)}
+.mark-accent{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="deck-viewport"><div class="deck-stage" id="stage">
+
+<!-- ============ 01 封面 ============ -->
+<section class="slide" data-slide data-slide-id="s01">
+  <div class="grid"><svg viewBox="0 0 1920 1080" width="1920" height="1080"><defs><pattern id="g1" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#1C1B19" stroke-opacity="0.055" stroke-width="1"/></pattern></defs><rect width="1920" height="1080" fill="url(#g1)"/></svg></div>
+  <div class="kick" data-pptx-element style="left:120px;top:92px;width:900px">ORGAI BLUEPRINT ／ 2026.11</div>
+  <div class="rule" data-pptx-element data-pptx-type="rect" style="left:120px;top:146px;width:96px"></div>
+  <div class="h1 h1-l" data-pptx-element data-pptx-role="title" style="left:118px;top:288px;width:1150px">组织 AI</div>
+  <div class="h1 h1-l" data-pptx-element style="left:118px;top:400px;width:1150px">全栈视图</div>
+  <div class="lead" data-pptx-element style="left:122px;top:700px;width:1000px;font-size:42px;color:#3A3833">部署与应用策划方案</div>
+  <div class="body" data-pptx-element style="left:122px;top:792px;width:1040px;font-size:26px">讲清一次调用背后的六层，以及真正要拍板的六个决定。</div>
+  <div class="footline" data-pptx-element data-pptx-type="rect" style="left:120px;top:952px;width:1680px"></div>
+  <div class="foot" data-pptx-element style="left:120px;top:972px;width:1000px">决策者版 ／ 20 页 ／ 供管理层讨论，非立项材料</div>
+  <div class="grid" style="left:1320px;top:238px;width:490px;height:580px"><svg viewBox="0 0 490 580" width="490" height="580" fill="none"><g stroke="#1C1B19" stroke-width="1.6" stroke-opacity=".8"><rect x="60" y="10" width="390" height="72"/><rect x="60" y="102" width="390" height="72"/><rect x="60" y="194" width="390" height="72"/><rect x="60" y="286" width="390" height="72"/><rect x="60" y="378" width="390" height="72"/><rect x="60" y="470" width="390" height="72"/></g><g stroke="#B23A1E" stroke-width="2"><line x1="60" y1="46" x2="40" y2="46"/><line x1="60" y1="138" x2="40" y2="138"/><line x1="60" y1="230" x2="40" y2="230"/><line x1="60" y1="322" x2="40" y2="322"/><line x1="60" y1="414" x2="40" y2="414"/><line x1="60" y1="506" x2="40" y2="506"/></g><g font-family="Consolas,monospace" font-size="20" fill="#8A8378"><text x="86" y="52">应用层</text><text x="86" y="144">服务层</text><text x="86" y="236">模型层</text><text x="86" y="328">数据层</text><text x="86" y="420">算力层</text><text x="86" y="512">运营层</text></g></svg></div>
+  <template class="speaker-notes">开场只说三句话：这不是一份要求你们把六层都建起来的方案；它是一张地图加一张决策清单；今天想请你们定的是六个决定里的前两个。</template>
+</section>
+
+<!-- ============ 02 一页结论 ============ -->
+<section class="slide" data-slide data-slide-id="s02">
+  <div class="grid"><svg viewBox="0 0 1920 1080" width="1920" height="1080"><defs><pattern id="g2" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#1C1B19" stroke-opacity="0.055" stroke-width="1"/></pattern></defs><rect width="1920" height="1080" fill="url(#g2)"/></svg></div>
+  <div class="kick" data-pptx-element style="left:120px;top:56px;width:900px">结论先行</div>
+  <div class="pg" data-pptx-element style="left:1700px;top:56px;width:100px">02</div>
+  <div class="h1" data-pptx-element data-pptx-role="title" style="left:118px;top:124px;width:1560px">六层是解释地图，不是建设要求</div>
+  <div class="lead" data-pptx-element style="left:122px;top:238px;width:1420px">这张图回答三件事：一次 AI 调用背后到底用到什么、每一块能租还是必须自建、什么情况下值得为哪一块多花钱。</div>
+  <div class="card flow" data-pptx-element data-pptx-type="card" style="left:120px;top:410px;width:520px;height:300px">
+    <div class="fh" data-pptx-element>只需亲自管两三成</div>
+    <div class="fb" data-pptx-element>租用模式下，算力、模型、服务三层由供应商承担；组织真正要管的只有数据、应用与运营。</div>
+  </div>
+  <div class="card flow" data-pptx-element data-pptx-type="card" style="left:700px;top:410px;width:520px;height:300px">
+    <div class="fh" data-pptx-element>卡住的不是选型</div>
+    <div class="fb" data-pptx-element>项目卡住，多半不是某层技术选错，而是六个决定里有一个从未被明确拍板。</div>
+  </div>
+  <div class="card flow" data-pptx-element data-pptx-type="card" style="left:1280px;top:410px;width:520px;height:300px">
+    <div class="fh" data-pptx-element>只有一个几乎不能反悔</div>
+    <div class="fb" data-pptx-element>数据一旦出去、日志一旦落地就收不回来。其余五个都该留出调整余地。</div>
+  </div>
+  <div class="footline" data-pptx-element data-pptx-type="rect" style="left:120px;top:952px;width:1680px"></div>
+  <div class="foot" data-pptx-element style="left:120px;top:972px;width:1200px">出处：全栈视图 第 0 节、第 1.3 节</div>
+  <div class="foot" data-pptx-element style="left:1500px;top:972px;width:300px;text-align:right">2 / 20</div>
+  <template class="speaker-notes">如果只让对方记住一页，就是这一页。重点强调"解释地图"四个字：地图的用途是让你知道自己在哪，不是要求你把地图上每个地名都走一遍。</template>
+</section>
+
+<!-- ============ 03 六个决定 ============ -->
+<section class="slide" data-slide data-slide-id="s03">
+  <div class="grid"><svg viewBox="0 0 1920 1080" width="1920" height="1080"><defs><pattern id="g3" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#1C1B19" stroke-opacity="0.055" stroke-width="1"/></pattern></defs><rect width="1920" height="1080" fill="url(#g3)"/></svg></div>
+  <div class="kick" data-pptx-element style="left:120px;top:56px;width:900px">决策线 ／ 01</div>
+  <div class="pg" data-pptx-element style="left:1700px;top:56px;width:100px">03</div>
+  <div class="h1" data-pptx-element data-pptx-role="title" style="left:118px;top:118px;width:1560px">把六层翻译成决策，只剩六件事</div>
+  <div class="lead" data-pptx-element style="left:122px;top:214px;width:1500px">每一件都要能指到签字的人，并被问过一句"定错了怎么办"。</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:306px;width:1680px;height:56px;border-top:none"></div>
+  <div class="th" data-pptx-element style="left:138px;top:322px;width:60px">#</div>
+  <div class="th" data-pptx-element style="left:200px;top:322px;width:380px">决定</div>
+  <div class="th" data-pptx-element style="left:620px;top:322px;width:540px">要回答什么</div>
+  <div class="th" data-pptx-element style="left:1200px;top:322px;width:250px">通常由谁签</div>
+  <div class="th" data-pptx-element style="left:1490px;top:322px;width:300px">定错了能不能改</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:362px;width:1680px;height:92px"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:390px;width:60px;font-family:Consolas,monospace;color:#B23A1E">1</div>
+  <div class="td-b" data-pptx-element style="left:200px;top:390px;width:400px">这件事该不该用 AI 做</div>
+  <div class="td-m" data-pptx-element style="left:620px;top:387px;width:550px">任务是否需要模型判断；错了代价是否可承受</div>
+  <div class="td" data-pptx-element style="left:1200px;top:390px;width:260px">业务负责人</div>
+  <div class="td" data-pptx-element style="left:1490px;top:390px;width:300px;color:#4E6B47">能改，代价最小</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:454px;width:1680px;height:92px"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:482px;width:60px;font-family:Consolas,monospace;color:#B23A1E">2</div>
+  <div class="td-b" data-pptx-element style="left:200px;top:482px;width:400px">数据能不能出这个门</div>
+  <div class="td-m" data-pptx-element style="left:620px;top:479px;width:550px">哪些资料与结果允许离开本单位环境</div>
+  <div class="td" data-pptx-element style="left:1200px;top:482px;width:260px">业务负责人＋合规</div>
+  <div class="td" data-pptx-element style="left:1490px;top:482px;width:300px;color:#B23A1E;font-weight:700">几乎不可逆</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:546px;width:1680px;height:92px"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:574px;width:60px;font-family:Consolas,monospace;color:#B23A1E">3</div>
+  <div class="td-b" data-pptx-element style="left:200px;top:574px;width:400px">能力从哪来</div>
+  <div class="td-m" data-pptx-element style="left:620px;top:571px;width:550px">买、租、建，各层分别选哪种</div>
+  <div class="td" data-pptx-element style="left:1200px;top:574px;width:260px">IT 负责人</div>
+  <div class="td" data-pptx-element style="left:1490px;top:574px;width:300px">租改买容易，买改租难</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:638px;width:1680px;height:92px"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:666px;width:60px;font-family:Consolas,monospace;color:#B23A1E">4</div>
+  <div class="td-b" data-pptx-element style="left:200px;top:666px;width:400px">谁来做、谁验收</div>
+  <div class="td-m" data-pptx-element style="left:620px;top:663px;width:550px">岗位、编制或外包；验收标准写成什么</div>
+  <div class="td" data-pptx-element style="left:1200px;top:666px;width:260px">分管领导</div>
+  <div class="td" data-pptx-element style="left:1490px;top:666px;width:300px">中途换人代价高</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:730px;width:1680px;height:92px"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:758px;width:60px;font-family:Consolas,monospace;color:#B23A1E">5</div>
+  <div class="td-b" data-pptx-element style="left:200px;top:758px;width:400px">钱从哪个科目出</div>
+  <div class="td-m" data-pptx-element style="left:620px;top:755px;width:550px">资本支出还是运营支出；多部门怎么分摊</div>
+  <div class="td" data-pptx-element style="left:1200px;top:758px;width:260px">财务＋IT</div>
+  <div class="td" data-pptx-element style="left:1490px;top:758px;width:300px">跨年度调整困难</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:822px;width:1680px;height:92px"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:850px;width:60px;font-family:Consolas,monospace;color:#B23A1E">6</div>
+  <div class="td-b" data-pptx-element style="left:200px;top:850px;width:400px">什么信号出现就停</div>
+  <div class="td-m" data-pptx-element style="left:620px;top:847px;width:550px">收缩与加码的触发条件</div>
+  <div class="td" data-pptx-element style="left:1200px;top:850px;width:260px">业务负责人</div>
+  <div class="td" data-pptx-element style="left:1490px;top:850px;width:300px;color:#4E6B47">随时可调</div>
+
+  <div class="foot" data-pptx-element style="left:120px;top:972px;width:1200px">出处：全栈视图 第 0.1 节</div>
+  <div class="foot" data-pptx-element style="left:1500px;top:972px;width:300px;text-align:right">3 / 20</div>
+  <template class="speaker-notes">念一遍六条，然后问："这六个里，哪几个在我们这里从来没有被正式讨论过？"通常第 2 和第 5 个是空白。</template>
+</section>
+
+<!-- ============ 04 判断顺序 ============ -->
+<section class="slide" data-slide data-slide-id="s04">
+  <div class="grid"><svg viewBox="0 0 1920 1080" width="1920" height="1080"><defs><pattern id="g4" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#1C1B19" stroke-opacity="0.055" stroke-width="1"/></pattern></defs><rect width="1920" height="1080" fill="url(#g4)"/></svg></div>
+  <div class="kick" data-pptx-element style="left:120px;top:56px;width:900px">决策线 ／ 02</div>
+  <div class="pg" data-pptx-element style="left:1700px;top:56px;width:100px">04</div>
+  <div class="h1" data-pptx-element data-pptx-role="title" style="left:118px;top:118px;width:1600px">先定不可逆的，再留可改的</div>
+  <div class="lead" data-pptx-element style="left:122px;top:214px;width:1500px">六个决定按"能不能反悔"排开，判断顺序就出来了：越靠左越要先拍，越靠右越该留余地。</div>
+
+  <div class="grid" style="left:120px;top:386px;width:1680px;height:250px">
+    <svg viewBox="0 0 1680 250" width="1680" height="250" fill="none">
+      <text x="40" y="34" font-family="Noto Sans SC,sans-serif" font-size="21" fill="#B23A1E">几乎不可逆</text>
+      <text x="1640" y="34" text-anchor="end" font-family="Noto Sans SC,sans-serif" font-size="21" fill="#6B655A">随时可改</text>
+
+      <line x1="40" y1="132" x2="1640" y2="132" stroke="#1C1B19" stroke-opacity=".28" stroke-width="2"/>
+      <g stroke="#B23A1E" stroke-width="2"><line x1="40" y1="118" x2="40" y2="146"/><line x1="1640" y1="118" x2="1640" y2="146"/></g>
+
+      <g stroke="#1C1B19" stroke-width="1.4" fill="#FFFDF8">
+        <circle cx="150" cy="132" r="15"/><circle cx="470" cy="132" r="15"/><circle cx="790" cy="132" r="15"/>
+        <circle cx="1110" cy="132" r="15"/><circle cx="1380" cy="132" r="15"/><circle cx="1580" cy="132" r="15"/>
+      </g>
+      <g fill="#B23A1E"><circle cx="150" cy="132" r="7"/></g>
+      <g font-family="Noto Sans SC,sans-serif" font-size="21" fill="#1C1B19">
+        <text x="150" y="84" text-anchor="middle">数据能不能出门</text>
+        <text x="470" y="84" text-anchor="middle">能力从哪来</text>
+        <text x="790" y="84" text-anchor="middle">钱从哪个科目出</text>
+        <text x="1110" y="84" text-anchor="middle">谁来做、谁验收</text>
+        <text x="1380" y="84" text-anchor="middle">该不该用 AI</text>
+        <text x="1580" y="84" text-anchor="middle">什么信号就停</text>
+      </g>
+      <g font-family="Noto Sans SC,sans-serif" font-size="17" fill="#8A8378">
+        <text x="150" y="192" text-anchor="middle">不可回收</text>
+        <text x="470" y="192" text-anchor="middle">买改租更难</text>
+        <text x="790" y="192" text-anchor="middle">跨年调整难</text>
+        <text x="1110" y="192" text-anchor="middle">换人代价高</text>
+        <text x="1380" y="192" text-anchor="middle">代价最小</text>
+        <text x="1580" y="192" text-anchor="middle">随时可调</text>
+      </g>
+    </svg>
+  </div>
+
+  <div class="card-warm" data-pptx-element data-pptx-type="card" style="left:120px;top:716px;width:1560px;height:132px"></div>
+  <div class="body" data-pptx-element style="left:154px;top:762px;width:1496px;font-size:23px;color:#3A3833">把不可逆的决定提前定死，把可逆的决定留出调整余地——这是整套材料最想传达的一条判断顺序。</div>
+  <div class="foot" data-pptx-element style="left:120px;top:972px;width:1200px">出处：全栈视图 第 0.1 节末段</div>
+  <div class="foot" data-pptx-element style="left:1500px;top:972px;width:300px;text-align:right">4 / 20</div>
+  <template class="speaker-notes">这一页的目的是改变讨论顺序。多数会议从"用什么模型"开始，那是第六个该讨论的问题。</template>
+</section>
+
+<!-- ============ 05 六层总览 ============ -->
+<section class="slide" data-slide data-slide-id="s05">
+  <div class="grid"><svg viewBox="0 0 1920 1080" width="1920" height="1080"><defs><pattern id="g5" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#1C1B19" stroke-opacity="0.055" stroke-width="1"/></pattern></defs><rect width="1920" height="1080" fill="url(#g5)"/></svg></div>
+  <div class="kick" data-pptx-element style="left:120px;top:56px;width:900px">结构线 ／ 01</div>
+  <div class="pg" data-pptx-element style="left:1700px;top:56px;width:100px">05</div>
+  <div class="h1" data-pptx-element data-pptx-role="title" style="left:118px;top:118px;width:1600px">一次提问到看到回答，背后经过六层</div>
+  <div class="lead" data-pptx-element style="left:122px;top:214px;width:1500px">五层构成一次调用的依赖链路，运营层则贯穿各层，负责让整套系统持续可信。</div>
+
+  <div class="grid" style="left:120px;top:330px;width:640px;height:600px">
+    <svg viewBox="-24 0 664 600" width="640" height="600" fill="none">
+      <g stroke="#1C1B19" stroke-width="1.4" stroke-opacity=".55">
+        <rect x="0" y="0" width="600" height="76" fill="#FFFDF8"/>
+        <rect x="0" y="88" width="600" height="76" fill="#FFFDF8"/>
+        <rect x="0" y="176" width="600" height="76" fill="#FFFDF8"/>
+        <rect x="0" y="264" width="600" height="76" fill="#FFFDF8"/>
+        <rect x="0" y="352" width="600" height="76" fill="#FFFDF8"/>
+        <rect x="0" y="440" width="600" height="76" fill="#F2E3DC" stroke="#B23A1E" stroke-dasharray="6 5"/>
+      </g>
+      <g stroke="#B23A1E" stroke-width="2"><line x1="0" y1="38" x2="-16" y2="38"/><line x1="0" y1="126" x2="-16" y2="126"/><line x1="0" y1="214" x2="-16" y2="214"/><line x1="0" y1="302" x2="-16" y2="302"/><line x1="0" y1="390" x2="-16" y2="390"/><line x1="0" y1="478" x2="-16" y2="478"/></g>
+      <g font-family="Noto Sans SC,sans-serif" font-size="26" fill="#1C1B19">
+        <text x="26" y="48">应用层</text><text x="26" y="136">服务层</text><text x="26" y="224">模型层</text>
+        <text x="26" y="312">数据层</text><text x="26" y="400">算力层</text>
+      </g>
+      <text x="26" y="488" font-family="Noto Sans SC,sans-serif" font-size="26" fill="#B23A1E">运营层 · 贯穿各层</text>
+      <g font-family="Consolas,monospace" font-size="16" fill="#8A8378">
+        <text x="520" y="46">01</text><text x="520" y="134">02</text><text x="520" y="222">03</text>
+        <text x="520" y="310">04</text><text x="520" y="398">05</text><text x="520" y="486" fill="#B23A1E">贯穿</text>
+      </g>
+    </svg>
+  </div>
+
+  <div class="rule" data-pptx-element data-pptx-type="rect" style="left:860px;top:336px;width:64px"></div>
+  <div class="card-head" data-pptx-element style="left:860px;top:372px;width:900px;font-size:25px">应用层　把能力嵌进具体业务动作</div>
+  <div class="tiny" data-pptx-element style="left:860px;top:412px;width:920px">钱花在集成与流程适配；风险在工具与流程脱节，员工不用</div>
+  <div class="card-head" data-pptx-element style="left:860px;top:466px;width:900px;font-size:25px">服务层　让模型稳定可调用</div>
+  <div class="tiny" data-pptx-element style="left:860px;top:506px;width:920px">钱花在平台与运维；风险在各应用各自为政，成本说不清</div>
+  <div class="card-head" data-pptx-element style="left:860px;top:560px;width:900px;font-size:25px">模型层　提供理解、生成与预测能力</div>
+  <div class="tiny" data-pptx-element style="left:860px;top:600px;width:920px">钱花在调用费或部署；风险在能力与任务不匹配</div>
+  <div class="card-head" data-pptx-element style="left:860px;top:654px;width:900px;font-size:25px">数据层　把内部资料变成可用知识</div>
+  <div class="tiny" data-pptx-element style="left:860px;top:694px;width:920px">钱花在整理与接入；风险在权限穿透错误、版本过旧</div>
+  <div class="card-head" data-pptx-element style="left:860px;top:748px;width:900px;font-size:25px">算力层　提供 GPU、网络与机房条件</div>
+  <div class="tiny" data-pptx-element style="left:860px;top:788px;width:920px">钱花在租用或采购；风险在为一次试点买下长期资产</div>
+  <div class="card-head" data-pptx-element style="left:860px;top:842px;width:920px;font-size:25px;color:#B23A1E">运营层　评测、监控、成本、安全与责任</div>
+  <div class="tiny" data-pptx-element style="left:860px;top:882px;width:920px">钱花在评测与监控人力；风险在上线后无人对质量负责</div>
+
+  <div class="foot" data-pptx-element style="left:120px;top:972px;width:1200px">出处：全栈视图 第 1.1 节；编号自底向上，正文一律用层名</div>
+  <div class="foot" data-pptx-element style="left:1500px;top:972px;width:300px;text-align:right">5 / 20</div>
+  <template class="speaker-notes">强调两句话：编号不是等级，只是引用方便；运营层是唯一不能租的一层，因为"谁对质量负责"买不到。</template>
+</section>
+
+<!-- ============ 06 三种获得方式 ============ -->
+<section class="slide" data-slide data-slide-id="s06">
+  <div class="grid"><svg viewBox="0 0 1920 1080" width="1920" height="1080"><defs><pattern id="g6" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#1C1B19" stroke-opacity="0.055" stroke-width="1"/></pattern></defs><rect width="1920" height="1080" fill="url(#g6)"/></svg></div>
+  <div class="kick" data-pptx-element style="left:120px;top:56px;width:900px">结构线 ／ 02</div>
+  <div class="pg" data-pptx-element style="left:1700px;top:56px;width:100px">06</div>
+  <div class="h1" data-pptx-element data-pptx-role="title" style="left:118px;top:118px;width:1600px">每层都有三种拿到手的方式</div>
+  <div class="lead" data-pptx-element style="left:122px;top:214px;width:1500px">六层不是建设清单，是一张账单透视图。同一层可以买、可以租、也可以自己建。</div>
+
+  <div class="card flow" data-pptx-element data-pptx-type="card" style="left:120px;top:306px;width:530px;height:196px">
+    <div class="fh" data-pptx-element>用现成的</div>
+    <div class="fb" data-pptx-element>直接买成品：办公软件内置 AI、垂直 SaaS。</div>
+    <div class="fb" data-pptx-element>上线最快、人力最省，代价是定制能力弱。</div>
+  </div>
+  <div class="card flow" data-pptx-element data-pptx-type="card" style="left:690px;top:306px;width:530px;height:196px">
+    <div class="fh" data-pptx-element>租用</div>
+    <div class="fb" data-pptx-element>调云端 API 或托管服务，按量计费。</div>
+    <div class="fb" data-pptx-element>不养基础设施、扩缩快，代价是成本随用量浮动。</div>
+  </div>
+  <div class="card flow" data-pptx-element data-pptx-type="card" style="left:1260px;top:306px;width:540px;height:196px">
+    <div class="fh" data-pptx-element>自建</div>
+    <div class="fb" data-pptx-element>部署开源或自研组件到自己环境。</div>
+    <div class="fb" data-pptx-element>控制力强、数据不出域，代价是团队与周期。</div>
+  </div>
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:566px;width:1680px;height:50px"></div>
+  <div class="th" data-pptx-element style="left:138px;top:580px;width:220px">层</div>
+  <div class="th" data-pptx-element style="left:420px;top:580px;width:640px">起步期怎么做</div>
+  <div class="th" data-pptx-element style="left:1120px;top:580px;width:660px">什么条件下才改</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:616px;width:1680px;height:56px"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:630px;width:240px">应用层</div>
+  <div class="td-m" data-pptx-element style="left:420px;top:630px;width:660px">用现成产品或低代码组装</div>
+  <div class="td-m" data-pptx-element style="left:1120px;top:630px;width:680px">卡在权限或流程集成，或差异化确实在自有流程</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:672px;width:1680px;height:56px"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:686px;width:240px">服务层</div>
+  <div class="td-m" data-pptx-element style="left:420px;top:686px;width:660px">单应用直连 API，保留调用日志</div>
+  <div class="td-m" data-pptx-element style="left:1120px;top:686px;width:680px">出现第二个付费主体，或出现第二种模型</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:728px;width:1680px;height:56px"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:742px;width:240px">模型层</div>
+  <div class="td-m" data-pptx-element style="left:420px;top:742px;width:660px">调用主流云端 API，写好提示词</div>
+  <div class="td-m" data-pptx-element style="left:1120px;top:742px;width:680px">成本或合规要求，且评测证明瓶颈在模型</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:784px;width:1680px;height:56px"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:798px;width:240px">数据层</div>
+  <div class="td-m" data-pptx-element style="left:420px;top:798px;width:660px">受控资料目录加现成知识库产品</div>
+  <div class="td-m" data-pptx-element style="left:1120px;top:798px;width:680px">资料分散在多个系统，或权限粒度很细</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:840px;width:1680px;height:56px"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:854px;width:240px">算力层</div>
+  <div class="td-m" data-pptx-element style="left:420px;top:854px;width:660px">全部租用</div>
+  <div class="td-m" data-pptx-element style="left:1120px;top:854px;width:680px">长期稳定大用量更划算，或数据不得出域</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:896px;width:1680px;height:56px"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:910px;width:240px;color:#B23A1E">运营层</div>
+  <div class="td-m" data-pptx-element style="left:420px;top:910px;width:660px">自建评测集加一个复核责任人</div>
+  <div class="td-m" data-pptx-element style="left:1120px;top:910px;width:680px;color:#B23A1E">不适用——这层不能租，只能自己承担</div>
+
+  <div class="foot" data-pptx-element style="left:120px;top:972px;width:1200px">出处：全栈视图 第 1.2 节</div>
+  <div class="foot" data-pptx-element style="left:1500px;top:972px;width:300px;text-align:right">6 / 20</div>
+  <template class="speaker-notes">注意最后一行的反差：五层都能改获得方式，只有运营层不行。这是全场唯一一个"必须自己做"的结论。</template>
+</section>
+
+<!-- ============ 07 只需管两三层 ============ -->
+<section class="slide" data-slide data-slide-id="s07">
+  <div class="grid"><svg viewBox="0 0 1920 1080" width="1920" height="1080"><defs><pattern id="g7" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#1C1B19" stroke-opacity="0.055" stroke-width="1"/></pattern></defs><rect width="1920" height="1080" fill="url(#g7)"/></svg></div>
+  <div class="kick" data-pptx-element style="left:120px;top:56px;width:900px">结构线 ／ 03</div>
+  <div class="pg" data-pptx-element style="left:1700px;top:56px;width:100px">07</div>
+  <div class="h1" data-pptx-element data-pptx-role="title" style="left:118px;top:118px;width:1600px">大多数组织只需亲自管两三层</div>
+  <div class="lead" data-pptx-element style="left:122px;top:214px;width:1520px">六层是账单位置的透视，不是六个必须自建的部门。租用与私有化，接手的层数完全不同。</div>
+
+  <div class="card flow" data-pptx-element data-pptx-type="card" style="left:120px;top:316px;width:760px;height:262px">
+    <div class="fh" data-pptx-element>租用模式：管三层</div>
+    <div class="fb" data-pptx-element>算力、模型、服务三层由供应商承担。</div>
+    <div class="fb" data-pptx-element>组织真正要管的是：数据层（资料质量与权限）、</div>
+    <div class="fb" data-pptx-element>应用层（场景与流程）、运营层（评测与责任）。</div>
+  </div>
+  <div class="card flow" data-pptx-element data-pptx-type="card" style="left:920px;top:316px;width:880px;height:262px">
+    <div class="fh" data-pptx-element>私有化模式：还要接管两层</div>
+    <div class="fb" data-pptx-element>算力与模型两层一并接手，团队、周期、成本显著上升。</div>
+    <div class="fb" data-pptx-element>只有当适用要求不允许数据出域，或长期稳定大用量更划算时才走，</div>
+    <div class="fb" data-pptx-element>并且要说明理由——私有化本身不等于合规。</div>
+  </div>
+
+  <div class="card-warm" data-pptx-element data-pptx-type="card" style="left:120px;top:626px;width:1680px;height:170px"></div>
+  <div class="card-head" data-pptx-element style="left:156px;top:652px;width:1600px;font-size:24px">一个类比：办食堂不等于要从种地开始</div>
+  <div class="body" data-pptx-element style="left:156px;top:700px;width:1600px;font-size:23px;color:#3A3833">要吃饭是需求，从哪一环开始自己干是选择，不是义务。用成品菜还是自种自做，取决于成本、约束和你想要的差异，不取决于别人的全栈故事。</div>
+
+  <div class="foot" data-pptx-element style="left:120px;top:972px;width:1200px">出处：全栈视图 第 1.3 节</div>
+  <div class="foot" data-pptx-element style="left:1500px;top:972px;width:300px;text-align:right">7 / 20</div>
+  <template class="speaker-notes">这一段是对"必须全栈"说法最直接的回应。如果只讲一页，就讲这一页加前一页。</template>
+</section>
+
+<!-- ============ 08 四类盲区 ============ -->
+<section class="slide" data-slide data-slide-id="s08">
+  <div class="grid"><svg viewBox="0 0 1920 1080" width="1920" height="1080"><defs><pattern id="g8" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#1C1B19" stroke-opacity="0.055" stroke-width="1"/></pattern></defs><rect width="1920" height="1080" fill="url(#g8)"/></svg></div>
+  <div class="kick" data-pptx-element style="left:120px;top:56px;width:900px">四类盲区 ／ 总览</div>
+  <div class="pg" data-pptx-element style="left:1700px;top:56px;width:100px">08</div>
+  <div class="h1" data-pptx-element data-pptx-role="title" style="left:118px;top:118px;width:1600px">失败很少发生在层内，多在层的缝隙里</div>
+  <div class="lead" data-pptx-element style="left:122px;top:214px;width:1520px">下面四件事不属于任何单一层，塞进哪一层都讲不清，所以单独看。</div>
+
+  <div class="card flow" data-pptx-element data-pptx-type="card" style="left:120px;top:330px;width:810px;height:250px">
+    <div class="fh" data-pptx-element>链路：一次请求怎么流</div>
+    <div class="fb" data-pptx-element>分层图是静态的，看不出八处交接在哪里掉东西。</div>
+    <div class="fb" data-pptx-element>最容易被漏掉的是"拼上下文"——资料是数据层取的、</div>
+    <div class="fb" data-pptx-element>模型是模型层调的，中间那一步没人负责。</div>
+  </div>
+  <div class="card flow" data-pptx-element data-pptx-type="card" style="left:970px;top:330px;width:830px;height:250px">
+    <div class="fh" data-pptx-element>时间：什么会过期</div>
+    <div class="fb" data-pptx-element>提示词、索引、评测集、微调模型、权限、合同都会到期。</div>
+    <div class="fb" data-pptx-element>多数单位有入库流程，没有下架流程，</div>
+    <div class="fb" data-pptx-element>废止的制度还会被自信地引用。</div>
+  </div>
+  <div class="card flow" data-pptx-element data-pptx-type="card" style="left:120px;top:610px;width:810px;height:250px">
+    <div class="fh" data-pptx-element>人：这件事落在谁头上</div>
+    <div class="fb" data-pptx-element>六层里没有"谁来做"这一格，而多数活是兼着做的。</div>
+    <div class="fb" data-pptx-element>能不能租，真正的标准不是技术，</div>
+    <div class="fb" data-pptx-element>而是"本单位有没有人长期管这件事"。</div>
+  </div>
+  <div class="card flow" data-pptx-element data-pptx-type="card" style="left:970px;top:610px;width:830px;height:250px">
+    <div class="fh" data-pptx-element>钱：从哪个科目出</div>
+    <div class="fb" data-pptx-element>按层算成本是给技术看的，钱实际按部门和科目花。</div>
+    <div class="fb" data-pptx-element>付费方、受益方、决策方常常是三个人，</div>
+    <div class="fb" data-pptx-element>这决定了项目能不能活过第二年。</div>
+  </div>
+
+  <div class="foot" data-pptx-element style="left:120px;top:972px;width:1200px">出处：全栈视图 第 2 节</div>
+  <div class="foot" data-pptx-element style="left:1500px;top:972px;width:300px;text-align:right">8 / 20</div>
+  <template class="speaker-notes">这一页是全场转折：从"有哪些层"转到"层看不见什么"。后面四页分别展开。</template>
+</section>
+
+<!-- ============ 09 一次请求走一遍 ============ -->
+<section class="slide" data-slide data-slide-id="s09">
+  <div class="grid"><svg viewBox="0 0 1920 1080" width="1920" height="1080"><defs><pattern id="g9" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#1C1B19" stroke-opacity="0.055" stroke-width="1"/></pattern></defs><rect width="1920" height="1080" fill="url(#g9)"/></svg></div>
+  <div class="kick" data-pptx-element style="left:120px;top:56px;width:900px">四类盲区 ／ 链路</div>
+  <div class="pg" data-pptx-element style="left:1700px;top:56px;width:100px">09</div>
+  <div class="h1" data-pptx-element data-pptx-role="title" style="left:118px;top:118px;width:1600px">一次请求走八步，三处最容易掉东西</div>
+  <div class="lead" data-pptx-element style="left:122px;top:214px;width:1520px">把六层压成一条线，每一跳都是交接点；交接点上没有人负责，就是断点。</div>
+
+  <div class="card" data-pptx-element data-pptx-type="card" style="left:120px;top:336px;width:180px;height:104px"></div>
+  <div class="th" data-pptx-element style="left:138px;top:352px;width:150px;color:#B23A1E">01</div>
+  <div class="td-b" data-pptx-element style="left:138px;top:384px;width:150px;font-size:20px">员工提问</div>
+  <div class="card" data-pptx-element data-pptx-type="card" style="left:338px;top:336px;width:180px;height:104px"></div>
+  <div class="th" data-pptx-element style="left:356px;top:352px;width:150px;color:#B23A1E">02</div>
+  <div class="td-b" data-pptx-element style="left:356px;top:384px;width:150px;font-size:20px">检索资料</div>
+  <div class="card" data-pptx-element data-pptx-type="card" style="left:556px;top:336px;width:180px;height:104px"></div>
+  <div class="th" data-pptx-element style="left:574px;top:352px;width:150px;color:#B23A1E">03</div>
+  <div class="td-b" data-pptx-element style="left:574px;top:384px;width:150px;font-size:20px">解析取用</div>
+  <div class="card-warm" data-pptx-element data-pptx-type="card" style="left:774px;top:330px;width:180px;height:116px;border:2px solid #B23A1E"></div>
+  <div class="th" data-pptx-element style="left:792px;top:346px;width:150px;color:#B23A1E">04</div>
+  <div class="td-b" data-pptx-element style="left:792px;top:378px;width:152px;font-size:20px;color:#B23A1E">拼上下文</div>
+  <div class="card" data-pptx-element data-pptx-type="card" style="left:992px;top:336px;width:180px;height:104px"></div>
+  <div class="th" data-pptx-element style="left:1010px;top:352px;width:150px;color:#B23A1E">05</div>
+  <div class="td-b" data-pptx-element style="left:1010px;top:384px;width:150px;font-size:20px">调用模型</div>
+  <div class="card" data-pptx-element data-pptx-type="card" style="left:1210px;top:336px;width:180px;height:104px"></div>
+  <div class="th" data-pptx-element style="left:1228px;top:352px;width:150px;color:#B23A1E">06</div>
+  <div class="td-b" data-pptx-element style="left:1228px;top:384px;width:150px;font-size:20px">校验输出</div>
+  <div class="card" data-pptx-element data-pptx-type="card" style="left:1428px;top:336px;width:180px;height:104px"></div>
+  <div class="th" data-pptx-element style="left:1446px;top:352px;width:150px;color:#B23A1E">07</div>
+  <div class="td-b" data-pptx-element style="left:1446px;top:384px;width:150px;font-size:20px">回到流程</div>
+  <div class="card" data-pptx-element data-pptx-type="card" style="left:1620px;top:336px;width:180px;height:104px"></div>
+  <div class="th" data-pptx-element style="left:1638px;top:352px;width:150px;color:#B23A1E">08</div>
+  <div class="td-b" data-pptx-element style="left:1638px;top:384px;width:150px;font-size:20px">留痕复盘</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:520px;width:1680px;height:50px"></div>
+  <div class="th" data-pptx-element style="left:138px;top:534px;width:180px">断点</div>
+  <div class="th" data-pptx-element style="left:330px;top:534px;width:560px">常见断法</div>
+  <div class="th" data-pptx-element style="left:960px;top:534px;width:800px">表现</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:570px;width:1680px;height:96px"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:596px;width:190px;color:#B23A1E">03 → 04</div>
+  <div class="td-m" data-pptx-element style="left:330px;top:594px;width:590px">解析出错</div>
+  <div class="td-m" data-pptx-element style="left:960px;top:594px;width:820px">扫描件串行、表格错位、双栏被读成一栏，模型照着一堆错位数字答得很像样</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:666px;width:1680px;height:96px"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:692px;width:190px;color:#B23A1E">05 → 06</div>
+  <div class="td-m" data-pptx-element style="left:330px;top:690px;width:590px">没有校验</div>
+  <div class="td-m" data-pptx-element style="left:960px;top:690px;width:820px">只查敏感词，不核对引用是否真实存在，答案带出处但出处是编的</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:762px;width:1680px;height:96px"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:788px;width:190px;color:#B23A1E">07 → 08</div>
+  <div class="td-m" data-pptx-element style="left:330px;top:786px;width:590px">落不了地</div>
+  <div class="td-m" data-pptx-element style="left:960px;top:786px;width:820px">结果停在一个没人打开的页面里，流程没有往前推进一步</div>
+
+  <div class="card-warm" data-pptx-element data-pptx-type="card" style="left:120px;top:878px;width:1680px;height:66px"></div>
+  <div class="body" data-pptx-element style="left:152px;top:896px;width:1620px;font-size:21px;color:#3A3833">验法：让一个不懂技术的业务人员拿三个真实问题走一遍，然后问"这一次答案是从哪份资料来的"。答不上来，说明 03 与 04 之间是断的。</div>
+
+  <div class="foot" data-pptx-element style="left:120px;top:1000px;width:1200px;font-size:16px">出处：全栈视图 第 2.1 节</div>
+  <div class="foot" data-pptx-element style="left:1500px;top:1000px;width:300px;text-align:right;font-size:16px">9 / 20</div>
+  <template class="speaker-notes">第 4 环用红框标出来，是全场唯一一处"不属于任何一层"的动作，也是最值得投入的地方。</template>
+</section>
+
+<!-- ============ 10 什么会过期 ============ -->
+<section class="slide" data-slide data-slide-id="s10">
+  <div class="grid"><svg viewBox="0 0 1920 1080" width="1920" height="1080"><defs><pattern id="g10" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#1C1B19" stroke-opacity="0.055" stroke-width="1"/></pattern></defs><rect width="1920" height="1080" fill="url(#g10)"/></svg></div>
+  <div class="kick" data-pptx-element style="left:120px;top:56px;width:900px">四类盲区 ／ 时间</div>
+  <div class="pg" data-pptx-element style="left:1700px;top:56px;width:100px">10</div>
+  <div class="h1" data-pptx-element data-pptx-role="title" style="left:118px;top:118px;width:1600px">建完就开始衰减，只是没人记账</div>
+  <div class="lead" data-pptx-element style="left:122px;top:214px;width:1520px">这些资产都会在某个时点后不再适用，而它们分散在各层，每层都以为"建好就稳定了"。</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:322px;width:1680px;height:50px"></div>
+  <div class="th" data-pptx-element style="left:138px;top:336px;width:400px">会过期的资产</div>
+  <div class="th" data-pptx-element style="left:560px;top:336px;width:290px">多久开始不适用</div>
+  <div class="th" data-pptx-element style="left:880px;top:336px;width:600px">到期该做什么</div>
+  <div class="th" data-pptx-element style="left:1500px;top:336px;width:280px">属于哪层</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:372px;width:1680px;height:56px"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:386px;width:410px">资料与索引</div>
+  <div class="td-m" data-pptx-element style="left:560px;top:386px;width:300px">按月</div>
+  <div class="td-m" data-pptx-element style="left:880px;top:386px;width:610px">增量重建；资料下架时同步从索引下架</div>
+  <div class="td-m" data-pptx-element style="left:1500px;top:386px;width:280px">数据层</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:428px;width:1680px;height:56px"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:442px;width:410px">提示词</div>
+  <div class="td-m" data-pptx-element style="left:560px;top:442px;width:300px">半年到一年</div>
+  <div class="td-m" data-pptx-element style="left:880px;top:442px;width:610px">随业务口径变化复查，改动入版本库</div>
+  <div class="td-m" data-pptx-element style="left:1500px;top:442px;width:280px">模型层</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:484px;width:1680px;height:56px"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:498px;width:410px">评测集</div>
+  <div class="td-m" data-pptx-element style="left:560px;top:498px;width:300px">一年</div>
+  <div class="td-m" data-pptx-element style="left:880px;top:498px;width:610px">换一批新题，保留少量老题做纵向对比</div>
+  <div class="td-m" data-pptx-element style="left:1500px;top:498px;width:280px">运营层</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:540px;width:1680px;height:56px"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:554px;width:410px">微调模型</div>
+  <div class="td-m" data-pptx-element style="left:560px;top:554px;width:300px">基座升级时</div>
+  <div class="td-m" data-pptx-element style="left:880px;top:554px;width:610px">重训，或改用新基座加提示词</div>
+  <div class="td-m" data-pptx-element style="left:1500px;top:554px;width:280px">模型层</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:596px;width:1680px;height:56px"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:610px;width:410px">权限</div>
+  <div class="td-m" data-pptx-element style="left:560px;top:610px;width:300px">随人事变动</div>
+  <div class="td-m" data-pptx-element style="left:880px;top:610px;width:610px">与人事流程挂钩，转岗即回收</div>
+  <div class="td-m" data-pptx-element style="left:1500px;top:610px;width:280px">数据层</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:652px;width:1680px;height:56px"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:666px;width:410px">供应商合同</div>
+  <div class="td-m" data-pptx-element style="left:560px;top:666px;width:300px">到期前半年</div>
+  <div class="td-m" data-pptx-element style="left:880px;top:666px;width:610px">重议价格与退出方案</div>
+  <div class="td-m" data-pptx-element style="left:1500px;top:666px;width:280px">各层</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:708px;width:1680px;height:56px"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:722px;width:410px">容量与配额</div>
+  <div class="td-m" data-pptx-element style="left:560px;top:722px;width:300px">每季度</div>
+  <div class="td-m" data-pptx-element style="left:880px;top:722px;width:610px">按实际用量复查，避免长期高配</div>
+  <div class="td-m" data-pptx-element style="left:1500px;top:722px;width:280px">算力层、服务层</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:764px;width:1680px;height:56px"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:778px;width:410px">合规前提</div>
+  <div class="td-m" data-pptx-element style="left:560px;top:778px;width:300px">每年或法规变化时</div>
+  <div class="td-m" data-pptx-element style="left:880px;top:778px;width:610px">按最新官方文本复核</div>
+  <div class="td-m" data-pptx-element style="left:1500px;top:778px;width:280px">全部</div>
+
+  <div class="card-warm" data-pptx-element data-pptx-type="card" style="left:120px;top:846px;width:1680px;height:96px"></div>
+  <div class="body" data-pptx-element style="left:152px;top:864px;width:1620px;font-size:21px;color:#3A3833">周期为示意，价值不在准不准，而在于把"维护"从靠自觉变成有到期日的清单。中国项目多按项目制推进，"验收即结束"是常态，验收那天往往就是衰减开始的那天。</div>
+
+  <div class="foot" data-pptx-element style="left:120px;top:998px;width:1200px;font-size:16px">出处：全栈视图 第 2.2 节</div>
+  <div class="foot" data-pptx-element style="left:1500px;top:998px;width:300px;text-align:right;font-size:16px">10 / 20</div>
+  <template class="speaker-notes">特别点出"资料下架"：多数单位有入库流程没有下架流程，制度废止了 AI 还在照着旧口径自信回答。</template>
+</section>
+
+<!-- ============ 11 人 ============ -->
+<section class="slide" data-slide data-slide-id="s11">
+  <div class="grid"><svg viewBox="0 0 1920 1080" width="1920" height="1080"><defs><pattern id="g11" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#1C1B19" stroke-opacity="0.055" stroke-width="1"/></pattern></defs><rect width="1920" height="1080" fill="url(#g11)"/></svg></div>
+  <div class="kick" data-pptx-element style="left:120px;top:56px;width:900px">四类盲区 ／ 人</div>
+  <div class="pg" data-pptx-element style="left:1700px;top:56px;width:100px">11</div>
+  <div class="h1" data-pptx-element data-pptx-role="title" style="left:118px;top:118px;width:1600px">六层里没有"谁来做"这一格</div>
+  <div class="lead" data-pptx-element style="left:122px;top:214px;width:1520px">真实分配大致如此，注意"兼着做"是常态，没有专人。</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:314px;width:1680px;height:50px"></div>
+  <div class="th" data-pptx-element style="left:138px;top:328px;width:360px">要做的事</div>
+  <div class="th" data-pptx-element style="left:530px;top:328px;width:330px">多数单位落给谁</div>
+  <div class="th" data-pptx-element style="left:890px;top:328px;width:280px">常占多少精力</div>
+  <div class="th" data-pptx-element style="left:1200px;top:328px;width:560px">这人走了怎么办</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:364px;width:1680px;height:56px"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:378px;width:370px">场景选择与流程改造</div>
+  <div class="td-m" data-pptx-element style="left:530px;top:378px;width:340px">业务部门骨干</div>
+  <div class="td-m" data-pptx-element style="left:890px;top:378px;width:290px">兼着做</div>
+  <div class="td-m" data-pptx-element style="left:1200px;top:378px;width:570px">流程写进制度文件，不靠个人记忆</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:420px;width:1680px;height:56px"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:434px;width:370px">资料整理与口径统一</div>
+  <div class="td-m" data-pptx-element style="left:530px;top:434px;width:340px">业务部门＋数据管理岗</div>
+  <div class="td-m" data-pptx-element style="left:890px;top:434px;width:290px">项目期主力，之后下降</div>
+  <div class="td-m" data-pptx-element style="left:1200px;top:434px;width:570px">最难交接，靠分类规则与责任人清单</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:476px;width:1680px;height:56px"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:490px;width:370px">提示词与评测集</div>
+  <div class="td-m" data-pptx-element style="left:530px;top:490px;width:340px">IT 里懂业务的年轻人</div>
+  <div class="td-m" data-pptx-element style="left:890px;top:490px;width:290px">兼着做</div>
+  <div class="td-m" data-pptx-element style="left:1200px;top:490px;width:570px">提示词与题目入版本库，不入个人电脑</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:532px;width:1680px;height:56px"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:546px;width:370px">网关、索引、配额运维</div>
+  <div class="td-m" data-pptx-element style="left:530px;top:546px;width:340px">IT 运维</div>
+  <div class="td-m" data-pptx-element style="left:890px;top:546px;width:290px">一小部分</div>
+  <div class="td-m" data-pptx-element style="left:1200px;top:546px;width:570px">有操作手册与双人备份</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:588px;width:1680px;height:56px"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:602px;width:370px">成本与账单</div>
+  <div class="td-m" data-pptx-element style="left:530px;top:602px;width:340px">IT 或财务</div>
+  <div class="td-m" data-pptx-element style="left:890px;top:602px;width:290px">每月一次</div>
+  <div class="td-m" data-pptx-element style="left:1200px;top:602px;width:570px">账号权限至少两人持有</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:644px;width:1680px;height:56px"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:658px;width:370px">高风险输出复核</div>
+  <div class="td-m" data-pptx-element style="left:530px;top:658px;width:340px">业务岗</div>
+  <div class="td-m" data-pptx-element style="left:890px;top:658px;width:290px">每日固定时段</div>
+  <div class="td-m" data-pptx-element style="left:1200px;top:658px;width:570px">排班表，不能只挂一个人</div>
+
+  <div class="rule" data-pptx-element data-pptx-type="rect" style="left:120px;top:748px;width:64px"></div>
+  <div class="h1" data-pptx-element style="left:118px;top:768px;width:1600px;font-size:40px">能不能租，标准不是技术，是有没有人管</div>
+  <div class="body" data-pptx-element style="left:122px;top:834px;width:1560px;font-size:22px">没人长期负责的自建，三个月后就会变成没人敢关、也说不清用途的系统；反过来，只要有人管，租来的服务也能用好。</div>
+  <div class="body" data-pptx-element style="left:122px;top:884px;width:1560px;font-size:22px;color:#B23A1E">每个动作都该回答一句：这个人休两周假，系统会不会停？</div>
+
+  <div class="foot" data-pptx-element style="left:120px;top:990px;width:1200px;font-size:16px">出处：全栈视图 第 2.3 节</div>
+  <div class="foot" data-pptx-element style="left:1500px;top:990px;width:300px;text-align:right;font-size:16px">11 / 20</div>
+  <template class="speaker-notes">这一页把"能租就租"从口号变成可检查的条件。最后那句"休两周假系统会不会停"很好用，可以直接问在座的人。</template>
+</section>
+
+<!-- ============ 12 钱 ============ -->
+<section class="slide" data-slide data-slide-id="s12">
+  <div class="grid"><svg viewBox="0 0 1920 1080" width="1920" height="1080"><defs><pattern id="g12" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#1C1B19" stroke-opacity="0.055" stroke-width="1"/></pattern></defs><rect width="1920" height="1080" fill="url(#g12)"/></svg></div>
+  <div class="kick" data-pptx-element style="left:120px;top:56px;width:900px">四类盲区 ／ 钱</div>
+  <div class="pg" data-pptx-element style="left:1700px;top:56px;width:100px">12</div>
+  <div class="h1" data-pptx-element data-pptx-role="title" style="left:118px;top:118px;width:1600px">同一个能力，两种钱，两套决策逻辑</div>
+  <div class="lead" data-pptx-element style="left:122px;top:214px;width:1520px">按层算成本是给技术看的；钱实际按部门和预算科目花，付费方、受益方、决策方常常是三个人。</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:314px;width:1680px;height:50px"></div>
+  <div class="th" data-pptx-element style="left:138px;top:328px;width:330px">支出</div>
+  <div class="th" data-pptx-element style="left:500px;top:328px;width:400px">通常走哪个科目</div>
+  <div class="th" data-pptx-element style="left:930px;top:328px;width:380px">决策节奏</div>
+  <div class="th" data-pptx-element style="left:1340px;top:328px;width:420px">特点</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:364px;width:1680px;height:62px"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:380px;width:340px">云端调用费</div>
+  <div class="td-m" data-pptx-element style="left:500px;top:380px;width:410px">运营支出、运维费</div>
+  <div class="td-m" data-pptx-element style="left:930px;top:380px;width:390px">部门可自行决定</div>
+  <div class="td-m" data-pptx-element style="left:1340px;top:380px;width:430px">灵活，但容易失控</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:426px;width:1680px;height:62px"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:442px;width:340px">算力采购</div>
+  <div class="td-m" data-pptx-element style="left:500px;top:442px;width:410px">资本支出、专项</div>
+  <div class="td-m" data-pptx-element style="left:930px;top:442px;width:390px">年度预算加立项审批</div>
+  <div class="td-m" data-pptx-element style="left:1340px;top:442px;width:430px">慢，买了就难改</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:488px;width:1680px;height:62px"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:504px;width:340px">软件订阅</div>
+  <div class="td-m" data-pptx-element style="left:500px;top:504px;width:410px">软件采购、服务费</div>
+  <div class="td-m" data-pptx-element style="left:930px;top:504px;width:390px">年度</div>
+  <div class="td-m" data-pptx-element style="left:1340px;top:504px;width:430px">按席位，便于横向比价</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:550px;width:1680px;height:62px"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:566px;width:340px">集成与开发</div>
+  <div class="td-m" data-pptx-element style="left:500px;top:566px;width:410px">项目费</div>
+  <div class="td-m" data-pptx-element style="left:930px;top:566px;width:390px">立项</div>
+  <div class="td-m" data-pptx-element style="left:1340px;top:566px;width:430px">一次性为主</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:612px;width:1680px;height:62px"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:628px;width:340px">专职人力</div>
+  <div class="td-m" data-pptx-element style="left:500px;top:628px;width:410px">编制或外包</div>
+  <div class="td-m" data-pptx-element style="left:930px;top:628px;width:390px">编制最慢</div>
+  <div class="td-m" data-pptx-element style="left:1340px;top:628px;width:430px">决定长期能力上限</div>
+
+  <div class="card flow" data-pptx-element data-pptx-type="card" style="left:120px;top:706px;width:810px;height:156px">
+    <div class="fh" data-pptx-element>能走运营支出的先用运营支出</div>
+    <div class="fb" data-pptx-element>起步期用订阅和调用费，把"要不要长期投入"</div>
+    <div class="fb" data-pptx-element>这个决定推迟到有真实用量之后。</div>
+  </div>
+  <div class="card flow" data-pptx-element data-pptx-type="card" style="left:970px;top:706px;width:830px;height:156px">
+    <div class="fh" data-pptx-element>多部门共用时，至少做到按部门看得见</div>
+    <div class="fb" data-pptx-element>不要求精确分摊到人，但账单必须能按部门切开。</div>
+    <div class="fb" data-pptx-element>看不到就管不住，也讨论不了该不该继续。</div>
+  </div>
+
+  <div class="card-warm" data-pptx-element data-pptx-type="card" style="left:120px;top:884px;width:1680px;height:62px"></div>
+  <div class="body" data-pptx-element style="left:152px;top:900px;width:1620px;font-size:21px;color:#3A3833">常见现象：卡买回来了、机房也建了，使用量却很低——因为好用的那条路（调 API）不用审批，而建好的那套流程没人愿意走。</div>
+
+  <div class="foot" data-pptx-element style="left:120px;top:978px;width:1200px;font-size:16px">出处：全栈视图 第 2.4 节</div>
+  <div class="foot" data-pptx-element style="left:1500px;top:978px;width:300px;text-align:right;font-size:16px">12 / 20</div>
+  <template class="speaker-notes">这条最容易被忽略，但它解释了为什么很多单位的 GPU 闲置。治理动作（统一计量）如果不好用，会反过来催生影子 AI。</template>
+</section>
+
+<!-- ============ 13 部署形态 ============ -->
+<section class="slide" data-slide data-slide-id="s13">
+  <div class="grid"><svg viewBox="0 0 1920 1080" width="1920" height="1080"><defs><pattern id="g13" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#1C1B19" stroke-opacity="0.055" stroke-width="1"/></pattern></defs><rect width="1920" height="1080" fill="url(#g13)"/></svg></div>
+  <div class="kick" data-pptx-element style="left:120px;top:56px;width:900px">判断题 ／ 01</div>
+  <div class="pg" data-pptx-element style="left:1700px;top:56px;width:100px">13</div>
+  <div class="h1" data-pptx-element data-pptx-role="title" style="left:118px;top:118px;width:1600px">部署形态：先答三个问题，再谈方案</div>
+  <div class="lead" data-pptx-element style="left:122px;top:214px;width:1520px">这三个问题必须按顺序回答，因为后一个的答案常常被前一个否定。</div>
+
+  <div class="card flow" data-pptx-element data-pptx-type="card" style="left:120px;top:300px;width:530px;height:150px">
+    <div class="fn" data-pptx-element style="margin-top:0;color:#B23A1E">问题一</div>
+    <div class="fh" data-pptx-element style="font-size:23px;margin-top:6px">数据能不能出这个门</div>
+  </div>
+  <div class="card flow" data-pptx-element data-pptx-type="card" style="left:690px;top:300px;width:530px;height:150px">
+    <div class="fn" data-pptx-element style="margin-top:0;color:#B23A1E">问题二</div>
+    <div class="fh" data-pptx-element style="font-size:23px;margin-top:6px">有没有国产化要求</div>
+  </div>
+  <div class="card flow" data-pptx-element data-pptx-type="card" style="left:1260px;top:300px;width:540px;height:150px">
+    <div class="fn" data-pptx-element style="margin-top:0;color:#B23A1E">问题三</div>
+    <div class="fh" data-pptx-element style="font-size:23px;margin-top:6px">按账单比，租还是买更划算</div>
+  </div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:492px;width:1680px;height:48px"></div>
+  <div class="th" data-pptx-element style="left:138px;top:506px;width:520px">情况</div>
+  <div class="th" data-pptx-element style="left:700px;top:506px;width:360px">倾向</div>
+  <div class="th" data-pptx-element style="left:1090px;top:506px;width:680px">说明</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:540px;width:1680px;height:74px"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:560px;width:530px">数据可出域、用量起步或中小</div>
+  <div class="td-b" data-pptx-element style="left:700px;top:560px;width:370px;color:#B23A1E">公有云 API</div>
+  <div class="td-m" data-pptx-element style="left:1090px;top:560px;width:690px">最快、最少固定投入</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:614px;width:1680px;height:74px"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:634px;width:530px">数据可出域、用量大到租用更贵</div>
+  <div class="td-b" data-pptx-element style="left:700px;top:634px;width:370px">混合部署</div>
+  <div class="td-m" data-pptx-element style="left:1090px;top:634px;width:690px">敏感留本地、其余上云；以实际账单对比为准</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:688px;width:1680px;height:74px"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:708px;width:530px">数据不得出域、无国产化要求</div>
+  <div class="td-b" data-pptx-element style="left:700px;top:708px;width:370px">私有化自建或一体机</div>
+  <div class="td-m" data-pptx-element style="left:1090px;top:708px;width:690px">算上机房、运维与升级成本再对比，不只比单价</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:762px;width:1680px;height:74px"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:782px;width:530px">数据不得出域、有国产化要求</div>
+  <div class="td-b" data-pptx-element style="left:700px;top:782px;width:370px;color:#B23A1E">私有化·信创栈</div>
+  <div class="td-m" data-pptx-element style="left:1090px;top:782px;width:690px">模型与算力选型范围受限，先核实适用要求再动手</div>
+
+  <div class="card-warm" data-pptx-element data-pptx-type="card" style="left:120px;top:866px;width:1680px;height:96px"></div>
+  <div class="body" data-pptx-element style="left:152px;top:884px;width:1620px;font-size:20px;color:#3A3833">两点补充：是否"不得出域"是合规判断，不是技术偏好，按适用要求与法务意见确定；模型大到单卡装不下时，自建成本随之跳升——这是公有云 API 的隐性优势。</div>
+
+  <div class="foot" data-pptx-element style="left:120px;top:998px;width:1200px;font-size:16px">出处：全栈视图 第 4.1 节</div>
+  <div class="foot" data-pptx-element style="left:1500px;top:998px;width:300px;text-align:right;font-size:16px">13 / 20</div>
+  <template class="speaker-notes">如果对方已经有明确倾向（比如一定要私有化），跳过争辩，直接问第三个问题：按三年账单算过吗。</template>
+</section>
+
+<!-- ============ 14 模型策略 ============ -->
+<section class="slide" data-slide data-slide-id="s14">
+  <div class="grid"><svg viewBox="0 0 1920 1080" width="1920" height="1080"><defs><pattern id="g14" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#1C1B19" stroke-opacity="0.055" stroke-width="1"/></pattern></defs><rect width="1920" height="1080" fill="url(#g14)"/></svg></div>
+  <div class="kick" data-pptx-element style="left:120px;top:56px;width:900px">判断题 ／ 02</div>
+  <div class="pg" data-pptx-element style="left:1700px;top:56px;width:100px">14</div>
+  <div class="h1" data-pptx-element data-pptx-role="title" style="left:118px;top:118px;width:1600px">模型策略：先分清症状，再谈升级</div>
+  <div class="lead" data-pptx-element style="left:122px;top:214px;width:1520px">把"提示工程、RAG、微调"当成必须逐级爬的楼梯，就会用微调去解决本该补资料的问题。</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:300px;width:1680px;height:50px"></div>
+  <div class="th" data-pptx-element style="left:138px;top:314px;width:600px">看到的现象</div>
+  <div class="th" data-pptx-element style="left:790px;top:314px;width:520px">真正的原因</div>
+  <div class="th" data-pptx-element style="left:1350px;top:314px;width:420px">该动的地方</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:350px;width:1680px;height:76px"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:370px;width:620px">答案缺内部依据，或引用过时口径</div>
+  <div class="td-m" data-pptx-element style="left:790px;top:370px;width:530px">资料没到位</div>
+  <div class="td-b" data-pptx-element style="left:1350px;top:370px;width:430px;color:#B23A1E">接入资料、修检索</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:426px;width:1680px;height:76px"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:446px;width:620px">资料对，但表达风格或专业习惯不符</div>
+  <div class="td-m" data-pptx-element style="left:790px;top:446px;width:530px">模型没学会本行业的做法</div>
+  <div class="td-b" data-pptx-element style="left:1350px;top:446px;width:430px">微调</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:502px;width:1680px;height:76px"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:522px;width:620px">答案对，但太慢或太贵</div>
+  <div class="td-m" data-pptx-element style="left:790px;top:522px;width:530px">任务面窄，用不着大模型</div>
+  <div class="td-b" data-pptx-element style="left:1350px;top:522px;width:430px">换小模型或蒸馏</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:578px;width:1680px;height:76px"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:598px;width:620px">多数对，但偶尔编造或不存在的出处</div>
+  <div class="td-m" data-pptx-element style="left:790px;top:598px;width:530px">缺少校验环节</div>
+  <div class="td-b" data-pptx-element style="left:1350px;top:598px;width:430px">加引用核对，不一定动模型</div>
+
+  <div class="rule" data-pptx-element data-pptx-type="rect" style="left:120px;top:704px;width:64px"></div>
+  <div class="card-head" data-pptx-element style="left:120px;top:726px;width:900px;font-size:25px">确认该升级之后，按这个顺序走</div>
+
+  <div class="card" data-pptx-element data-pptx-type="card" style="left:120px;top:786px;width:370px;height:96px"></div>
+  <div class="td-b" data-pptx-element style="left:142px;top:806px;width:330px">提示工程</div>
+  <div class="td-m" data-pptx-element style="left:142px;top:842px;width:330px;font-size:18px">缺资料再升级</div>
+  <div class="card" data-pptx-element data-pptx-type="card" style="left:520px;top:786px;width:370px;height:96px"></div>
+  <div class="td-b" data-pptx-element style="left:542px;top:806px;width:330px">检索增强（RAG）</div>
+  <div class="td-m" data-pptx-element style="left:542px;top:842px;width:330px;font-size:18px">风格稳定不符再升级</div>
+  <div class="card" data-pptx-element data-pptx-type="card" style="left:920px;top:786px;width:370px;height:96px"></div>
+  <div class="td-b" data-pptx-element style="left:942px;top:806px;width:330px">微调</div>
+  <div class="td-m" data-pptx-element style="left:942px;top:842px;width:330px;font-size:18px">成本延迟成约束才升级</div>
+  <div class="card" data-pptx-element data-pptx-type="card" style="left:1320px;top:786px;width:480px;height:96px"></div>
+  <div class="td-b" data-pptx-element style="left:1342px;top:806px;width:440px">小模型或蒸馏</div>
+  <div class="td-m" data-pptx-element style="left:1342px;top:842px;width:440px;font-size:18px">每升一档，成本与维护都上一台阶</div>
+
+  <div class="body" data-pptx-element style="left:122px;top:906px;width:1660px;font-size:21px;color:#3A3833">一句话规则：先改提示词，再接资料，最后动模型；用评测集证明上一档确实不够再升级。</div>
+
+  <div class="foot" data-pptx-element style="left:120px;top:990px;width:1200px;font-size:16px">出处：全栈视图 第 4.2 节</div>
+  <div class="foot" data-pptx-element style="left:1500px;top:990px;width:300px;text-align:right;font-size:16px">14 / 20</div>
+  <template class="speaker-notes">这一页专治"效果不好就换模型/上微调"。先问一句：是缺资料，还是不会说本行的话？两者解法完全不同。</template>
+</section>
+
+<!-- ============ 15 网关 ============ -->
+<section class="slide" data-slide data-slide-id="s15">
+  <div class="grid"><svg viewBox="0 0 1920 1080" width="1920" height="1080"><defs><pattern id="g15" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#1C1B19" stroke-opacity="0.055" stroke-width="1"/></pattern></defs><rect width="1920" height="1080" fill="url(#g15)"/></svg></div>
+  <div class="kick" data-pptx-element style="left:120px;top:56px;width:900px">判断题 ／ 03</div>
+  <div class="pg" data-pptx-element style="left:1700px;top:56px;width:100px">15</div>
+  <div class="h1" data-pptx-element data-pptx-role="title" style="left:118px;top:118px;width:1600px">网关：把型号名换成业务名</div>
+  <div class="lead" data-pptx-element style="left:122px;top:214px;width:1520px">应用里写 chat-standard、chat-sensitive，背后接哪个模型由网关决定。换模型不改代码，敏感场景强制只走本地。</div>
+
+  <div class="card" data-pptx-element data-pptx-type="card" style="left:120px;top:326px;width:420px;height:246px"></div>
+  <div class="card-head" data-pptx-element style="left:148px;top:350px;width:370px;font-size:23px">应用</div>
+  <div class="td-m" data-pptx-element style="left:148px;top:400px;width:370px;font-size:19px">知识问答</div>
+  <div class="td-m" data-pptx-element style="left:148px;top:440px;width:370px;font-size:19px">文档抽取</div>
+  <div class="td-m" data-pptx-element style="left:148px;top:480px;width:370px;font-size:19px">客服助手</div>
+  <div class="td-m" data-pptx-element style="left:148px;top:526px;width:370px;font-size:18px;color:#B23A1E">调用的是业务名</div>
+
+  <div class="card-warm" data-pptx-element data-pptx-type="card" style="left:600px;top:326px;width:420px;height:246px;border:2px solid #B23A1E"></div>
+  <div class="card-head" data-pptx-element style="left:628px;top:350px;width:370px;font-size:23px;color:#B23A1E">网关</div>
+  <div class="td-m" data-pptx-element style="left:628px;top:400px;width:370px;font-size:19px">模型名映射</div>
+  <div class="td-m" data-pptx-element style="left:628px;top:440px;width:370px;font-size:19px">路由与故障切换</div>
+  <div class="td-m" data-pptx-element style="left:628px;top:480px;width:370px;font-size:19px">限流、计量、审计</div>
+  <div class="td-m" data-pptx-element style="left:628px;top:526px;width:370px;font-size:18px;color:#B23A1E">唯一需要改配置的地方</div>
+
+  <div class="card" data-pptx-element data-pptx-type="card" style="left:1080px;top:326px;width:720px;height:246px"></div>
+  <div class="card-head" data-pptx-element style="left:1108px;top:350px;width:670px;font-size:23px">渠道（后端）</div>
+  <div class="td-m" data-pptx-element style="left:1108px;top:400px;width:670px;font-size:19px">云端 API　　按量计费，随时可换</div>
+  <div class="td-m" data-pptx-element style="left:1108px;top:440px;width:670px;font-size:19px">本地部署　　数据不出域，自己运维</div>
+  <div class="td-m" data-pptx-element style="left:1108px;top:480px;width:670px;font-size:19px">专属实例　　介于两者之间</div>
+  <div class="td-m" data-pptx-element style="left:1108px;top:526px;width:670px;font-size:18px">本地与云端在网关里都只是一个渠道</div>
+
+  <div class="rule" data-pptx-element data-pptx-type="rect" style="left:120px;top:626px;width:64px"></div>
+  <div class="card-head" data-pptx-element style="left:120px;top:648px;width:900px;font-size:25px">调度有五类目标，顺序不能乱</div>
+  <div class="body" data-pptx-element style="left:122px;top:694px;width:1660px;font-size:22px;color:#3A3833">合规 ＞ 可用性 ＞ 能力 ＞ 成本 ＞ 负载。前两项错了是事故，后三项错了只是浪费。</div>
+  <div class="body" data-pptx-element style="left:122px;top:752px;width:1660px;font-size:21px">典型冲突：成本压过合规，敏感数据被路由到云端；可用性压过能力，主模型挂了自动降级到能力不足的模型，服务没断但答案质量骤降。</div>
+  <div class="body" data-pptx-element style="left:122px;top:830px;width:1660px;font-size:21px;color:#B23A1E">什么时候还不该上：单应用、单模型、单部门直连就行。正确做法是先把模型名和调用日志规范好，将来迁移成本取决于当初有没有乱写。</div>
+
+  <div class="foot" data-pptx-element style="left:120px;top:964px;width:1200px;font-size:16px">出处：全栈视图 第 3.7 节</div>
+  <div class="foot" data-pptx-element style="left:1500px;top:964px;width:300px;text-align:right;font-size:16px">15 / 20</div>
+  <template class="speaker-notes">网关的触发条件是"出现第二个付费主体或第二种模型"，不是"第二个应用"。这点常被机械执行成数应用个数。</template>
+</section>
+
+<!-- ============ 16 七条路径 ============ -->
+<section class="slide" data-slide data-slide-id="s16">
+  <div class="grid"><svg viewBox="0 0 1920 1080" width="1920" height="1080"><defs><pattern id="g16" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#1C1B19" stroke-opacity="0.055" stroke-width="1"/></pattern></defs><rect width="1920" height="1080" fill="url(#g16)"/></svg></div>
+  <div class="kick" data-pptx-element style="left:120px;top:56px;width:900px">起步路径</div>
+  <div class="pg" data-pptx-element style="left:1700px;top:56px;width:100px">16</div>
+  <div class="h1" data-pptx-element data-pptx-role="title" style="left:118px;top:118px;width:1600px">七条路径，按现状选，不按行业选</div>
+  <div class="lead" data-pptx-element style="left:122px;top:214px;width:1520px">前四条覆盖多数情况，后三条是常被忽略但真实存在的处境；可以组合，也可以中途切换。</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:296px;width:1680px;height:48px"></div>
+  <div class="th" data-pptx-element style="left:138px;top:310px;width:330px">路径</div>
+  <div class="th" data-pptx-element style="left:500px;top:310px;width:340px">适用</div>
+  <div class="th" data-pptx-element style="left:870px;top:310px;width:480px">先建</div>
+  <div class="th" data-pptx-element style="left:1380px;top:310px;width:400px">暂缓</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:344px;width:1680px;height:70px"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:362px;width:340px;color:#B23A1E">A 零基础</div>
+  <div class="td-m" data-pptx-element style="left:500px;top:362px;width:350px">没有云平台，也没在用 AI</div>
+  <div class="td-m" data-pptx-element style="left:870px;top:362px;width:490px">现成产品加云 API，跑通一个高价值场景</div>
+  <div class="td-m" data-pptx-element style="left:1380px;top:362px;width:410px">一切自建、微调与平台采购</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:414px;width:1680px;height:70px"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:432px;width:340px;color:#B23A1E">B 已有云与数据平台</div>
+  <div class="td-m" data-pptx-element style="left:500px;top:432px;width:350px">有云，也有数据仓库或中台</div>
+  <div class="td-m" data-pptx-element style="left:870px;top:432px;width:490px">数据层知识化与统一服务网关</div>
+  <div class="td-m" data-pptx-element style="left:1380px;top:432px;width:410px">自建模型与自建算力</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:484px;width:1680px;height:70px"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:502px;width:340px;color:#B23A1E">C 有合规硬约束</div>
+  <div class="td-m" data-pptx-element style="left:500px;top:502px;width:350px">数据不得出域或有国产化要求</div>
+  <div class="td-m" data-pptx-element style="left:870px;top:502px;width:490px">私有化最小栈：一体机或自建＋开源模型</div>
+  <div class="td-m" data-pptx-element style="left:1380px;top:502px;width:410px">多模型平台化、跨部门推广</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:554px;width:1680px;height:70px"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:572px;width:340px;color:#B23A1E">D 已有零散单点</div>
+  <div class="td-m" data-pptx-element style="left:500px;top:572px;width:350px">各部门已各自采购或试用</div>
+  <div class="td-m" data-pptx-element style="left:870px;top:572px;width:490px">统一入口、共享评测集、成本计量</div>
+  <div class="td-m" data-pptx-element style="left:1380px;top:572px;width:410px">推翻现有工具重建</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:624px;width:1680px;height:70px"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:642px;width:340px">E 有算力没场景</div>
+  <div class="td-m" data-pptx-element style="left:500px;top:642px;width:350px">已买卡或建了机房，没用途</div>
+  <div class="td-m" data-pptx-element style="left:870px;top:642px;width:490px">先用在一个不自建也能验证的场景</div>
+  <div class="td-m" data-pptx-element style="left:1380px;top:642px;width:410px">继续扩容、继续买卡</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:694px;width:1680px;height:70px"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:712px;width:340px">F 集团多法人</div>
+  <div class="td-m" data-pptx-element style="left:500px;top:712px;width:350px">数据、合同、系统相互独立</div>
+  <div class="td-m" data-pptx-element style="left:870px;top:712px;width:490px">集团统一规范与共享评测集</div>
+  <div class="td-m" data-pptx-element style="left:1380px;top:712px;width:410px">建"全集团共用"的大平台</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:764px;width:1680px;height:70px"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:782px;width:340px">G 等上级统一平台</div>
+  <div class="td-m" data-pptx-element style="left:500px;top:782px;width:350px">上级或供应商承诺会给平台</div>
+  <div class="td-m" data-pptx-element style="left:870px;top:782px;width:490px">资料整理、评测集、场景清单</div>
+  <div class="td-m" data-pptx-element style="left:1380px;top:782px;width:410px">重复采购同层平台组件</div>
+
+  <div class="card-warm" data-pptx-element data-pptx-type="card" style="left:120px;top:858px;width:1680px;height:88px"></div>
+  <div class="body" data-pptx-element style="left:152px;top:876px;width:1620px;font-size:20px;color:#3A3833">共同点：前四条的第一步都不先动算力与模型——这两层最容易租到、折旧也最快，真正的成本与风险在数据准备、流程集成和持续运营上。</div>
+
+  <div class="foot" data-pptx-element style="left:120px;top:998px;width:1200px;font-size:16px">出处：全栈视图 第 5 节</div>
+  <div class="foot" data-pptx-element style="left:1500px;top:998px;width:300px;text-align:right;font-size:16px">16 / 20</div>
+  <template class="speaker-notes">路径 G 要特别说一句：等是可以的，但"等"必须带到期日。没有到期日的等待，实质上是不做决定。</template>
+</section>
+
+<!-- ============ 17 成本 ============ -->
+<section class="slide" data-slide data-slide-id="s17">
+  <div class="grid"><svg viewBox="0 0 1920 1080" width="1920" height="1080"><defs><pattern id="g17" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#1C1B19" stroke-opacity="0.055" stroke-width="1"/></pattern></defs><rect width="1920" height="1080" fill="url(#g17)"/></svg></div>
+  <div class="kick" data-pptx-element style="left:120px;top:56px;width:900px">成本</div>
+  <div class="pg" data-pptx-element style="left:1700px;top:56px;width:100px">17</div>
+  <div class="h1" data-pptx-element data-pptx-role="title" style="left:118px;top:118px;width:1600px">两项成本最容易被低估</div>
+  <div class="lead" data-pptx-element style="left:122px;top:214px;width:1520px">七类成本里，数据整理和人工复核往往不在预算表上，所以账面看不见，验收时一定算漏。</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:290px;width:1090px;height:48px"></div>
+  <div class="th" data-pptx-element style="left:138px;top:304px;width:420px">成本项</div>
+  <div class="th" data-pptx-element style="left:600px;top:304px;width:230px">属于哪层</div>
+  <div class="th" data-pptx-element style="left:860px;top:304px;width:330px">一次性／经常性</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:338px;width:1090px;height:54px"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:352px;width:430px">算力租用或采购</div>
+  <div class="td-m" data-pptx-element style="left:600px;top:352px;width:240px">算力层</div>
+  <div class="td-m" data-pptx-element style="left:860px;top:352px;width:340px">两者皆可</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:392px;width:1090px;height:54px"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:406px;width:430px">模型调用费</div>
+  <div class="td-m" data-pptx-element style="left:600px;top:406px;width:240px">模型层</div>
+  <div class="td-m" data-pptx-element style="left:860px;top:406px;width:340px">经常性</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:446px;width:1090px;height:54px;border-left:3px solid #B23A1E"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:460px;width:430px;color:#B23A1E">数据整理与知识化</div>
+  <div class="td-m" data-pptx-element style="left:600px;top:460px;width:240px">数据层</div>
+  <div class="td-m" data-pptx-element style="left:860px;top:460px;width:340px">一次性为主</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:500px;width:1090px;height:54px"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:514px;width:430px">集成与流程改造</div>
+  <div class="td-m" data-pptx-element style="left:600px;top:514px;width:240px">应用层</div>
+  <div class="td-m" data-pptx-element style="left:860px;top:514px;width:340px">一次性</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:554px;width:1090px;height:54px;border-left:3px solid #B23A1E"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:568px;width:430px;color:#B23A1E">人工复核</div>
+  <div class="td-m" data-pptx-element style="left:600px;top:568px;width:240px">运营层</div>
+  <div class="td-m" data-pptx-element style="left:860px;top:568px;width:340px">经常性</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:608px;width:1090px;height:54px"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:622px;width:430px">评测、监控与培训</div>
+  <div class="td-m" data-pptx-element style="left:600px;top:622px;width:240px">运营层</div>
+  <div class="td-m" data-pptx-element style="left:860px;top:622px;width:340px">经常性</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:662px;width:1090px;height:54px"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:676px;width:430px">退出与迁移</div>
+  <div class="td-m" data-pptx-element style="left:600px;top:676px;width:240px">各层</div>
+  <div class="td-m" data-pptx-element style="left:860px;top:676px;width:340px">退出时一次性</div>
+
+  <div class="card flow" data-pptx-element data-pptx-type="card" style="left:1250px;top:290px;width:550px;height:450px;padding:30px 32px">
+    <div class="fn" data-pptx-element style="margin-top:0;color:#B23A1E;font-size:15px">指标一</div>
+    <div class="fh" data-pptx-element style="font-size:20px;margin-top:4px">每次成功任务成本</div>
+    <div class="fb" data-pptx-element style="font-size:18px;margin-top:8px">当期全部成本 ÷ 当期成功完成的任务数。</div>
+    <div class="fb" data-pptx-element style="font-size:18px">"成功"按评测口径判定，不是"调用了就算"。</div>
+    <div class="fn" data-pptx-element style="margin-top:18px;color:#B23A1E;font-size:15px">指标二</div>
+    <div class="fh" data-pptx-element style="font-size:20px;margin-top:4px">每百万 token 成本</div>
+    <div class="fb" data-pptx-element style="font-size:18px;margin-top:8px">只看模型调用价，用于横向比较模型，</div>
+    <div class="fb" data-pptx-element style="font-size:18px">不代表任务成本。</div>
+    <div class="fn" data-pptx-element style="margin-top:18px;color:#B23A1E;font-size:15px">指标三</div>
+    <div class="fh" data-pptx-element style="font-size:20px;margin-top:4px">每席位年成本</div>
+    <div class="fb" data-pptx-element style="font-size:18px;margin-top:8px">用于与现成产品报价比较。</div>
+  </div>
+
+  <div class="card-warm" data-pptx-element data-pptx-type="card" style="left:120px;top:760px;width:1680px;height:92px"></div>
+  <div class="body" data-pptx-element style="left:152px;top:774px;width:1620px;font-size:20px;color:#3A3833">数据整理不是"把文件放进知识库"，而是统一口径、补全缺失、处理扫描件、确定谁能看哪一份。</div>
+  <div class="body" data-pptx-element style="left:152px;top:810px;width:1620px;font-size:20px;color:#3A3833">人工复核只要复核人还在岗就是持续成本，把它算成"顺便看一眼"，验收测算一定偏乐观。</div>
+
+  <div class="card-warm" data-pptx-element data-pptx-type="card" style="left:120px;top:868px;width:1680px;height:72px"></div>
+  <div class="body" data-pptx-element style="left:152px;top:884px;width:1620px;font-size:20px;color:#3A3833">比较方案时用同一口径、同一期间；把"节省工时"折算成现金收益之前，先过 06 章的 ROI 口径，避免工时与现金混算。</div>
+
+  <div class="foot" data-pptx-element style="left:120px;top:976px;width:1200px;font-size:16px">出处：全栈视图 第 6 节</div>
+  <div class="foot" data-pptx-element style="left:1500px;top:976px;width:300px;text-align:right;font-size:16px">17 / 20</div>
+  <template class="speaker-notes">如果对方只想要一个数，就给他"每次成功任务成本"这一个，并把分母定义讲清楚——这是最容易被做手脚的地方。</template>
+</section>
+
+<!-- ============ 18 风险门槛 ============ -->
+<section class="slide" data-slide data-slide-id="s18">
+  <div class="grid"><svg viewBox="0 0 1920 1080" width="1920" height="1080"><defs><pattern id="g18" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#1C1B19" stroke-opacity="0.055" stroke-width="1"/></pattern></defs><rect width="1920" height="1080" fill="url(#g18)"/></svg></div>
+  <div class="kick" data-pptx-element style="left:120px;top:56px;width:900px">风险与合规</div>
+  <div class="pg" data-pptx-element style="left:1700px;top:56px;width:100px">18</div>
+  <div class="h1" data-pptx-element data-pptx-role="title" style="left:118px;top:118px;width:1600px">门槛先于评分：不满足就不进入实际业务</div>
+  <div class="lead" data-pptx-element style="left:122px;top:214px;width:1520px">九项逐条回答"是或否"，不参与打分排序——分数不能抵消未满足的必要条件。</div>
+
+  <div class="card flow" data-pptx-element data-pptx-type="card" style="left:120px;top:296px;width:540px;height:118px">
+    <div class="fh" data-pptx-element style="font-size:21px">数据授权</div>
+    <div class="fb" data-pptx-element style="font-size:17px;margin-top:6px">资料使用权限明确，AI 处理不超出授权范围</div>
+  </div>
+  <div class="card flow" data-pptx-element data-pptx-type="card" style="left:690px;top:296px;width:540px;height:118px">
+    <div class="fh" data-pptx-element style="font-size:21px">个人信息</div>
+    <div class="fb" data-pptx-element style="font-size:17px;margin-top:6px">有合法基础与最小化设计，具体按适用法规核实</div>
+  </div>
+  <div class="card flow" data-pptx-element data-pptx-type="card" style="left:1260px;top:296px;width:540px;height:118px">
+    <div class="fh" data-pptx-element style="font-size:21px">出域与监管</div>
+    <div class="fb" data-pptx-element style="font-size:17px;margin-top:6px">数据流向符合适用要求，行业监管事项已确认</div>
+  </div>
+
+  <div class="card flow" data-pptx-element data-pptx-type="card" style="left:120px;top:430px;width:540px;height:118px">
+    <div class="fh" data-pptx-element style="font-size:21px">结果影响</div>
+    <div class="fb" data-pptx-element style="font-size:17px;margin-top:6px">错误结果影响可控，有人工复核或兜底</div>
+  </div>
+  <div class="card flow" data-pptx-element data-pptx-type="card" style="left:690px;top:430px;width:540px;height:118px">
+    <div class="fh" data-pptx-element style="font-size:21px">责任归属</div>
+    <div class="fb" data-pptx-element style="font-size:17px;margin-top:6px">业务、技术、复核三个责任人已指定到人</div>
+  </div>
+  <div class="card flow" data-pptx-element data-pptx-type="card" style="left:1260px;top:430px;width:540px;height:118px">
+    <div class="fh" data-pptx-element style="font-size:21px">退出可行</div>
+    <div class="fb" data-pptx-element style="font-size:17px;margin-top:6px">数据可导出、服务可停止、替代流程可用</div>
+  </div>
+
+  <div class="card flow" data-pptx-element data-pptx-type="card" style="left:120px;top:564px;width:540px;height:118px">
+    <div class="fh" data-pptx-element style="font-size:21px">算法备案与标识</div>
+    <div class="fb" data-pptx-element style="font-size:17px;margin-top:6px">面向境内公众提供的须评估备案并标识；仅内部使用不适用</div>
+  </div>
+  <div class="card flow" data-pptx-element data-pptx-type="card" style="left:690px;top:564px;width:540px;height:118px">
+    <div class="fh" data-pptx-element style="font-size:21px">提示注入与越权</div>
+    <div class="fb" data-pptx-element style="font-size:17px;margin-top:6px">已评估注入、越权调用与敏感信息泄露风险并有防护</div>
+  </div>
+  <div class="card flow" data-pptx-element data-pptx-type="card" style="left:1260px;top:564px;width:540px;height:118px">
+    <div class="fh" data-pptx-element style="font-size:21px">输出过滤与日志</div>
+    <div class="fb" data-pptx-element style="font-size:17px;margin-top:6px">高风险输出有拦截，调用与复核留痕可审计</div>
+  </div>
+
+  <div class="rule" data-pptx-element data-pptx-type="rect" style="left:120px;top:700px;width:64px"></div>
+  <div class="card-head" data-pptx-element style="left:120px;top:722px;width:1200px;font-size:24px">责任不必新设部门，但要挂到现行岗位上</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:772px;width:1680px;height:42px"></div>
+  <div class="th" data-pptx-element style="left:138px;top:784px;width:300px">角色</div>
+  <div class="th" data-pptx-element style="left:470px;top:784px;width:520px">对什么负责</div>
+  <div class="th" data-pptx-element style="left:1020px;top:784px;width:740px">相当于现行的哪个岗位</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:814px;width:1680px;height:46px"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:826px;width:310px">业务责任人</div>
+  <div class="td-m" data-pptx-element style="left:470px;top:826px;width:530px">结果是否可用，决定上线与停止</div>
+  <div class="td-m" data-pptx-element style="left:1020px;top:826px;width:750px">相当于业务系统的主管岗位</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:860px;width:1680px;height:46px"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:872px;width:310px">技术责任人</div>
+  <div class="td-m" data-pptx-element style="left:470px;top:872px;width:530px">系统行为与数据流向</div>
+  <div class="td-m" data-pptx-element style="left:1020px;top:872px;width:750px">相当于系统运维或信息安全责任人</div>
+
+  <div class="band" data-pptx-element data-pptx-type="rect" style="left:120px;top:906px;width:1680px;height:46px"></div>
+  <div class="td-b" data-pptx-element style="left:138px;top:918px;width:310px">复核责任人</div>
+  <div class="td-m" data-pptx-element style="left:470px;top:918px;width:530px">高风险输出逐项把关</div>
+  <div class="td-m" data-pptx-element style="left:1020px;top:918px;width:750px">相当于现有业务的复核或审核岗</div>
+
+  <div class="foot" data-pptx-element style="left:120px;top:972px;width:1200px;font-size:16px">出处：全栈视图 第 7.1、7.2 节</div>
+  <div class="foot" data-pptx-element style="left:1500px;top:972px;width:300px;text-align:right;font-size:16px">18 / 20</div>
+  <template class="speaker-notes">把三个角色换成"相当于现有的哪个岗位"，比新建一套职责描述更容易落地，也更容易过审计。</template>
+</section>
+
+<!-- ============ 19 三期路线 ============ -->
+<section class="slide" data-slide data-slide-id="s19">
+  <div class="grid"><svg viewBox="0 0 1920 1080" width="1920" height="1080"><defs><pattern id="g19" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#1C1B19" stroke-opacity="0.055" stroke-width="1"/></pattern></defs><rect width="1920" height="1080" fill="url(#g19)"/></svg></div>
+  <div class="kick" data-pptx-element style="left:120px;top:56px;width:900px">分期路线</div>
+  <div class="pg" data-pptx-element style="left:1700px;top:56px;width:100px">19</div>
+  <div class="h1" data-pptx-element data-pptx-role="title" style="left:118px;top:118px;width:1600px">三期不是必经之路，但每期都有退出标准</div>
+  <div class="lead" data-pptx-element style="left:122px;top:214px;width:1520px">阶段划分的价值在于给每期设了退出标准，而不在于要求所有人都走到第三期。</div>
+
+  <div class="card" data-pptx-element data-pptx-type="card" style="left:120px;top:310px;width:530px;height:470px"></div>
+  <div class="sec" data-pptx-element style="left:152px;top:336px;width:470px;font-size:17px">阶段一</div>
+  <div class="card-head" data-pptx-element style="left:152px;top:364px;width:470px;font-size:28px">跑通一个场景</div>
+  <div class="td-m" data-pptx-element style="left:152px;top:414px;width:470px;font-size:18px">目标：验证价值</div>
+  <div class="td-m" data-pptx-element style="left:152px;top:452px;width:470px;font-size:18px">交付：一个可用场景、评测集、基线与对照记录</div>
+  <div class="td-m" data-pptx-element style="left:152px;top:530px;width:470px;font-size:18px">退出标准：达到约定验收标准</div>
+  <div class="td-b" data-pptx-element style="left:152px;top:640px;width:470px;font-size:19px;color:#B23A1E">决策点：继续、调整或停止</div>
+  <div class="td-m" data-pptx-element style="left:152px;top:700px;width:470px;font-size:17px">常见卡点：数据准备（资料质量与权限）</div>
+
+  <div class="card" data-pptx-element data-pptx-type="card" style="left:690px;top:310px;width:530px;height:470px"></div>
+  <div class="sec" data-pptx-element style="left:722px;top:336px;width:470px;font-size:17px">阶段二</div>
+  <div class="card-head" data-pptx-element style="left:722px;top:364px;width:470px;font-size:28px">平台化复用</div>
+  <div class="td-m" data-pptx-element style="left:722px;top:414px;width:470px;font-size:18px">目标：降低复制成本</div>
+  <div class="td-m" data-pptx-element style="left:722px;top:452px;width:470px;font-size:18px">交付：统一网关、知识库规范、共享评测集、成本计量</div>
+  <div class="td-m" data-pptx-element style="left:722px;top:530px;width:470px;font-size:18px">退出标准：第二个场景以明显更低的边际成本上线</div>
+  <div class="td-b" data-pptx-element style="left:722px;top:640px;width:470px;font-size:19px;color:#B23A1E">决策点：是否值得规模化</div>
+  <div class="td-m" data-pptx-element style="left:722px;top:700px;width:470px;font-size:17px">常见卡点：复用假设不成立（场景差异过大）</div>
+
+  <div class="card" data-pptx-element data-pptx-type="card" style="left:1260px;top:310px;width:540px;height:470px"></div>
+  <div class="sec" data-pptx-element style="left:1292px;top:336px;width:480px;font-size:17px">阶段三</div>
+  <div class="card-head" data-pptx-element style="left:1292px;top:364px;width:480px;font-size:28px">规模化运营</div>
+  <div class="td-m" data-pptx-element style="left:1292px;top:414px;width:480px;font-size:18px">目标：成本与质量可控</div>
+  <div class="td-m" data-pptx-element style="left:1292px;top:452px;width:480px;font-size:18px">交付：运营体系、成本优化、责任与培训制度</div>
+  <div class="td-m" data-pptx-element style="left:1292px;top:530px;width:480px;font-size:18px">退出标准：指标进入常态监控，事故有闭环</div>
+  <div class="td-b" data-pptx-element style="left:1292px;top:640px;width:480px;font-size:19px;color:#B23A1E">决策点：转入常态化运营</div>
+  <div class="td-m" data-pptx-element style="left:1292px;top:700px;width:480px;font-size:17px">常见卡点：单位成本不随规模下降</div>
+
+  <div class="card-warm" data-pptx-element data-pptx-type="card" style="left:120px;top:806px;width:1680px;height:140px"></div>
+  <div class="body" data-pptx-element style="left:152px;top:824px;width:1620px;font-size:21px;color:#3A3833">每期结束都可以停止。真实情况更接近螺旋：规模化之后往往会回到"再跑通一个新场景"，只是这时候的起点比第一次高。停止是有效产出——花小钱确认一条路走不通，避免花大钱证明同一件事。</div>
+
+  <div class="foot" data-pptx-element style="left:120px;top:990px;width:1200px;font-size:16px">出处：全栈视图 第 8 节、第 4.6 节</div>
+  <div class="foot" data-pptx-element style="left:1500px;top:990px;width:300px;text-align:right;font-size:16px">19 / 20</div>
+  <template class="speaker-notes">强调"每期结束都可以停止"，这是给决策者的兜底：不承诺走完三期。</template>
+</section>
+
+<!-- ============ 20 验收与下一步 ============ -->
+<section class="slide" data-slide data-slide-id="s20">
+  <div class="grid"><svg viewBox="0 0 1920 1080" width="1920" height="1080"><defs><pattern id="g20" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#1C1B19" stroke-opacity="0.055" stroke-width="1"/></pattern></defs><rect width="1920" height="1080" fill="url(#g20)"/></svg></div>
+  <div class="kick" data-pptx-element style="left:120px;top:56px;width:900px">验收与下一步</div>
+  <div class="pg" data-pptx-element style="left:1700px;top:56px;width:100px">20</div>
+  <div class="h1" data-pptx-element data-pptx-role="title" style="left:118px;top:118px;width:1600px">怎么算做成了：四类指标，两条口径</div>
+  <div class="lead" data-pptx-element style="left:122px;top:214px;width:1520px">指标不难定，难的是上线前有没有把基线记下来。</div>
+
+  <div class="card flow" data-pptx-element data-pptx-type="card" style="left:120px;top:296px;width:400px;height:170px">
+    <div class="fh" data-pptx-element style="font-size:23px">技术</div>
+    <div class="fb" data-pptx-element style="font-size:18px">评测集通过率、可用性、延迟。</div>
+    <div class="fb" data-pptx-element style="font-size:18px">用本组织任务，不用公开榜单。</div>
+  </div>
+  <div class="card flow" data-pptx-element data-pptx-type="card" style="left:550px;top:296px;width:400px;height:170px">
+    <div class="fh" data-pptx-element style="font-size:23px">业务</div>
+    <div class="fb" data-pptx-element style="font-size:18px">处理时长、一次通过率、满意度。</div>
+    <div class="fb" data-pptx-element style="font-size:18px">与基线同口径对比。</div>
+  </div>
+  <div class="card flow" data-pptx-element data-pptx-type="card" style="left:980px;top:296px;width:400px;height:170px">
+    <div class="fh" data-pptx-element style="font-size:23px">成本</div>
+    <div class="fb" data-pptx-element style="font-size:18px">每次成功任务成本、每席位年成本。</div>
+    <div class="fb" data-pptx-element style="font-size:18px">计入人工复核与运营。</div>
+  </div>
+  <div class="card flow" data-pptx-element data-pptx-type="card" style="left:1410px;top:296px;width:390px;height:170px">
+    <div class="fh" data-pptx-element style="font-size:23px">风险</div>
+    <div class="fb" data-pptx-element style="font-size:18px">复核拦截率、风险事件数。</div>
+    <div class="fb" data-pptx-element style="font-size:18px">门槛事项不用打分抵消。</div>
+  </div>
+
+  <div class="rule" data-pptx-element data-pptx-type="rect" style="left:120px;top:512px;width:64px"></div>
+  <div class="card-head" data-pptx-element style="left:120px;top:534px;width:1300px;font-size:25px">两条容易漏的口径</div>
+  <div class="body" data-pptx-element style="left:122px;top:582px;width:1660px;font-size:22px;color:#3A3833">基线要事先记。上线前的处理时长、错误率、人工投入，必须在试点开始前记下来，否则事后无法证明改善——基线没记，等于放弃验收依据。</div>
+  <div class="body" data-pptx-element style="left:122px;top:636px;width:1660px;font-size:22px;color:#3A3833">分母要诚实地数。"每次成功任务成本"里的成功，按事先约定的评测口径判定，不按"调用成功"判定；把调用次数当任务数，成本会被系统性低估。</div>
+
+  <div class="card-warm" data-pptx-element data-pptx-type="card" style="left:120px;top:702px;width:1680px;height:256px"></div>
+  <div class="card-head" data-pptx-element style="left:156px;top:724px;width:1600px;font-size:26px;color:#B23A1E">建议的第一次管理讨论，只定五件事</div>
+  <div class="body" data-pptx-element style="left:156px;top:772px;width:1600px;font-size:21px;color:#3A3833">一、选一个具体流程和它的业务负责人。</div>
+  <div class="body" data-pptx-element style="left:156px;top:805px;width:1600px;font-size:21px;color:#3A3833">二、确认现有基线：几个人、多少时间、多少返工。</div>
+  <div class="body" data-pptx-element style="left:156px;top:838px;width:1600px;font-size:21px;color:#3A3833">三、明确哪些资料可以用、能不能出这个门。</div>
+  <div class="body" data-pptx-element style="left:156px;top:871px;width:1600px;font-size:21px;color:#3A3833">四、定验收标准与评测口径。</div>
+  <div class="body" data-pptx-element style="left:156px;top:904px;width:1600px;font-size:21px;color:#3A3833">五、给"等待"设一个到期日。</div>
+
+  <div class="foot" data-pptx-element style="left:120px;top:984px;width:1200px;font-size:16px">出处：全栈视图 第 9 节；第 7.1 节</div>
+  <div class="foot" data-pptx-element style="left:1500px;top:984px;width:300px;text-align:right;font-size:16px">20 / 20</div>
+  <template class="speaker-notes">收尾不要许愿，只要对方带走五件事，其中第二件（基线）最容易漏，也最致命。</template>
+</section>
+
+</div></div>
+<div class="deck-controls">← → 翻页</div>
+<script>
+/* ===== 固定画布：整体等比缩放到视口 ===== */
+(function(){
+  var stage=document.getElementById('stage');
+  var slides=[].slice.call(document.querySelectorAll('.slide'));
+  var i=0;
+  function fit(){
+    var s=Math.min(window.innerWidth/1920,window.innerHeight/1080);
+    if(Math.abs(s-1)<0.002){stage.style.transform='none';return;}
+    var x=(window.innerWidth-1920*s)/2, y=(window.innerHeight-1080*s)/2;
+    stage.style.transform='translate('+x+'px,'+y+'px) scale('+s+')';
+  }
+  function show(n){
+    i=Math.max(0,Math.min(slides.length-1,n));
+    slides.forEach(function(el,k){el.classList.toggle('active',k===i);});
+    if(location.hash!=='#'+(i+1)) history.replaceState(null,'','#'+(i+1));
+  }
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){e.preventDefault();show(i+1);}
+    if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();show(i-1);}
+    if(e.key==='Home'){show(0);} if(e.key==='End'){show(slides.length-1);}
+  });
+  var x0=null;
+  document.addEventListener('touchstart',function(e){x0=e.touches[0].clientX;});
+  document.addEventListener('touchend',function(e){
+    if(x0===null)return;var dx=e.changedTouches[0].clientX-x0;
+    if(Math.abs(dx)>50){show(i+(dx<0?1:-1));} x0=null;
+  });
+  window.addEventListener('resize',fit);
+  fit();
+  var start=parseInt((location.hash||'#1').slice(1),10);
+  show(isNaN(start)?0:start-1);
+})();
+</script>
+</body>
+</html>
