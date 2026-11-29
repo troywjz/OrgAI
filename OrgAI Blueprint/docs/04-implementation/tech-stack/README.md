@@ -74,6 +74,7 @@
 | 问题 | 去哪看 |
 |---|---|
 | 某项技术是什么、为什么选它 | [01 技术全景](../../01-tech-landscape/README.md) |
+| 某个技术点何时该用、怎么判断做对了 | [技术点详解](../../01-tech-landscape/tech-points/README.md) |
 | 哪个业务场景先做 | [03 组织场景](../../03-org-scenarios/README.md) |
 | 效果与收益怎么算 | [06 效果评估](../../06-evaluation/README.md) |
 | 风险责任怎么定 | [08 治理合规](../../08-governance/README.md) |
