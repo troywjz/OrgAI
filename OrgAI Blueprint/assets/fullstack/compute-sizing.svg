@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 680 404" role="img">
+<title>显存怎么算：三个部分相加</title>
+<desc>推理显存由权重、KV 缓存和框架开销三部分构成。权重等于参数量乘每参数字节；KV 缓存随并发与上下文长度增长；框架与碎片通常预留一成半到两成半。图中给出三种常见规模的大致占用与卡数配置。</desc>
+<defs>
+  <style>
+    text{font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;text-rendering:geometricPrecision}
+    .tt{font-size:14px;font-weight:500;fill:#2C2C2A}
+    .tm{font-size:12px;fill:#5F5E5A}
+    .tb{font-size:12px;fill:#2C2C2A}
+    .ts{font-size:10px;fill:#5F5E5A}
+    .tn{font-size:11px;font-weight:500;fill:#2C2C2A}
+    .th{font-size:11px;fill:#5F5E5A}
+  </style>
+</defs>
+<text class="tt" x="340" y="26" text-anchor="middle">显存怎么算：三个部分相加</text>
+<text class="tm" x="340" y="46" text-anchor="middle">权重只是第一项；KV 缓存和框架开销是最常见的漏算</text>
+
+<rect x="18" y="70" width="204" height="82" rx="8" fill="#EAF3DE" stroke="#C0DD97" stroke-width="0.5"/>
+<text class="tn" x="120" y="94" text-anchor="middle">① 权重</text>
+<text class="tb" x="120" y="116" text-anchor="middle">参数量 × 每参数字节</text>
+<text class="ts" x="120" y="136" text-anchor="middle">FP16 约 2 字节 · INT8 约 1 · INT4 约 0.5</text>
+
+<text class="tb" x="236" y="116" text-anchor="middle">+</text>
+<rect x="252" y="70" width="204" height="82" rx="8" fill="#FAEEDA" stroke="#FAC775" stroke-width="0.5"/>
+<text class="tn" x="354" y="94" text-anchor="middle">② KV 缓存</text>
+<text class="tb" x="354" y="116" text-anchor="middle">随并发数与上下文长度线性增长</text>
+<text class="ts" x="354" y="136" text-anchor="middle">并发翻倍就翻倍，最容易撑爆</text>
+
+<text class="tb" x="470" y="116" text-anchor="middle">+</text>
+<rect x="486" y="70" width="176" height="82" rx="8" fill="#F1EFE8" stroke="#D3D1C7" stroke-width="0.5"/>
+<text class="tn" x="574" y="94" text-anchor="middle">③ 框架与碎片</text>
+<text class="tb" x="574" y="116" text-anchor="middle">预留 15% 至 25%</text>
+<text class="ts" x="574" y="136" text-anchor="middle">显存不整齐，留余量才稳</text>
+
+<text class="tn" x="18" y="188">三种常见规模（按 2 字节估算权重，未计缓存与开销）</text>
+<rect x="18" y="198" width="644" height="30" rx="6" fill="#F1EFE8"/>
+<text class="th" x="32" y="217">模型规模与精度</text>
+<text class="th" x="196" y="217">权重占用（约）</text>
+<text class="th" x="352" y="217">卡怎么配</text>
+<text class="th" x="520" y="217">要先想清楚的事</text>
+
+<rect x="18" y="232" width="644" height="34" fill="#FFFFFF" stroke="#E3E1D9" stroke-width="0.5"/>
+<text class="tb" x="32" y="253">7B · FP16</text>
+<text class="tb" x="196" y="253">14 GB</text>
+<text class="tb" x="352" y="253">单卡 24 GB 起</text>
+<text class="ts" x="520" y="253">并发一高，先爆的是 KV 缓存</text>
+
+<rect x="18" y="270" width="644" height="34" fill="#FBFAF7" stroke="#E3E1D9" stroke-width="0.5"/>
+<text class="tb" x="32" y="291">70B · FP16</text>
+<text class="tb" x="196" y="291">140 GB</text>
+<text class="tb" x="352" y="291">2 张 80 GB，需高速卡间互联</text>
+<text class="ts" x="520" y="291">跨机后延迟明显上升</text>
+
+<rect x="18" y="308" width="644" height="34" fill="#FFFFFF" stroke="#E3E1D9" stroke-width="0.5"/>
+<text class="tb" x="32" y="329">70B · INT4</text>
+<text class="tb" x="196" y="329">35 GB</text>
+<text class="tb" x="352" y="329">单卡 48 GB 可跑</text>
+<text class="ts" x="520" y="329">精度损失要在自己的任务上复测</text>
+
+<text class="tm" x="18" y="368">这三个数是按公式算出来的示意，不是某款产品的实测值；真实占用还取决于推理引擎、批处理策略与上下文长度上限。</text>
+<text class="tm" x="18" y="388">选型的正确顺序：先用公式估一遍，再在目标机器上压测一遍，最后才决定买几张卡。</text>
+</svg>

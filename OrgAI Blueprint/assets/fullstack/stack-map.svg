@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 680 552" role="img">
+<title>技术栈全景：每层的组件类别</title>
+<desc>六层中每一层由若干技术类别构成：应用层是编排与集成，服务层是网关与运行时，模型层是各类模型，数据层是解析与索引，算力层是显存与推理引擎，运营层贯穿各层。图中只列类别，不列产品。</desc>
+<defs>
+  <style>
+    text{font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;text-rendering:geometricPrecision}
+    .tt{font-size:14px;font-weight:500;fill:#2C2C2A}
+    .tm{font-size:12px;fill:#5F5E5A}
+    .tb{font-size:11px;fill:#2C2C2A}
+    .tl{font-size:12px;font-weight:500;fill:#2C2C2A}
+    .tn{font-size:11px;fill:#5F5E5A}
+  </style>
+</defs>
+<text class="tt" x="340" y="26" text-anchor="middle">技术栈全景：每层的组件类别</text>
+<text class="tm" x="340" y="46" text-anchor="middle">类别相对稳定，产品换得很快；先定类别，再在类别里选产品</text>
+
+<!-- 应用层 -->
+<text class="tl" x="20" y="104">应用层</text>
+<rect x="94" y="72" width="492" height="76" rx="10" fill="#E6F1FB" stroke="#B5D4F4" stroke-width="0.5"/>
+<rect x="106" y="86" width="110" height="48" rx="8" fill="#FFFFFF" stroke="#B5D4F4" stroke-width="0.5"/>
+<text class="tb" x="161" y="110" text-anchor="middle" dominant-baseline="central">编排框架</text>
+<rect x="228" y="86" width="110" height="48" rx="8" fill="#FFFFFF" stroke="#B5D4F4" stroke-width="0.5"/>
+<text class="tb" x="283" y="110" text-anchor="middle" dominant-baseline="central">RAG 平台</text>
+<rect x="350" y="86" width="110" height="48" rx="8" fill="#FFFFFF" stroke="#B5D4F4" stroke-width="0.5"/>
+<text class="tb" x="405" y="110" text-anchor="middle" dominant-baseline="central">智能体框架</text>
+<rect x="472" y="86" width="102" height="48" rx="8" fill="#FFFFFF" stroke="#B5D4F4" stroke-width="0.5"/>
+<text class="tb" x="523" y="110" text-anchor="middle" dominant-baseline="central">办公集成</text>
+
+<!-- 服务层 -->
+<text class="tl" x="20" y="188">服务层</text>
+<rect x="94" y="156" width="492" height="76" rx="10" fill="#EEEDFE" stroke="#CECBF6" stroke-width="0.5"/>
+<rect x="106" y="170" width="110" height="48" rx="8" fill="#FFFFFF" stroke="#CECBF6" stroke-width="0.5"/>
+<text class="tb" x="161" y="194" text-anchor="middle" dominant-baseline="central">模型网关</text>
+<rect x="228" y="170" width="110" height="48" rx="8" fill="#FFFFFF" stroke="#CECBF6" stroke-width="0.5"/>
+<text class="tb" x="283" y="194" text-anchor="middle" dominant-baseline="central">缓存与队列</text>
+<rect x="350" y="170" width="110" height="48" rx="8" fill="#FFFFFF" stroke="#CECBF6" stroke-width="0.5"/>
+<text class="tb" x="405" y="194" text-anchor="middle" dominant-baseline="central">结构化输出</text>
+<rect x="472" y="170" width="102" height="48" rx="8" fill="#FFFFFF" stroke="#CECBF6" stroke-width="0.5"/>
+<text class="tb" x="523" y="194" text-anchor="middle" dominant-baseline="central">调用追踪</text>
+
+<!-- 模型层 -->
+<text class="tl" x="20" y="272">模型层</text>
+<rect x="94" y="240" width="492" height="76" rx="10" fill="#EAF3DE" stroke="#C0DD97" stroke-width="0.5"/>
+<rect x="106" y="254" width="110" height="48" rx="8" fill="#FFFFFF" stroke="#C0DD97" stroke-width="0.5"/>
+<text class="tb" x="161" y="278" text-anchor="middle" dominant-baseline="central">对话与推理</text>
+<rect x="228" y="254" width="110" height="48" rx="8" fill="#FFFFFF" stroke="#C0DD97" stroke-width="0.5"/>
+<text class="tb" x="283" y="278" text-anchor="middle" dominant-baseline="central">多模态与 OCR</text>
+<rect x="350" y="254" width="110" height="48" rx="8" fill="#FFFFFF" stroke="#C0DD97" stroke-width="0.5"/>
+<text class="tb" x="405" y="278" text-anchor="middle" dominant-baseline="central">向量与重排</text>
+<rect x="472" y="254" width="102" height="48" rx="8" fill="#FFFFFF" stroke="#C0DD97" stroke-width="0.5"/>
+<text class="tb" x="523" y="278" text-anchor="middle" dominant-baseline="central">微调与量化</text>
+
+<!-- 数据层 -->
+<text class="tl" x="20" y="356">数据层</text>
+<rect x="94" y="324" width="492" height="76" rx="10" fill="#FAEEDA" stroke="#FAC775" stroke-width="0.5"/>
+<rect x="106" y="338" width="110" height="48" rx="8" fill="#FFFFFF" stroke="#FAC775" stroke-width="0.5"/>
+<text class="tb" x="161" y="362" text-anchor="middle" dominant-baseline="central">文档解析</text>
+<rect x="228" y="338" width="110" height="48" rx="8" fill="#FFFFFF" stroke="#FAC775" stroke-width="0.5"/>
+<text class="tb" x="283" y="362" text-anchor="middle" dominant-baseline="central">切分策略</text>
+<rect x="350" y="338" width="110" height="48" rx="8" fill="#FFFFFF" stroke="#FAC775" stroke-width="0.5"/>
+<text class="tb" x="405" y="362" text-anchor="middle" dominant-baseline="central">向量库</text>
+<rect x="472" y="338" width="102" height="48" rx="8" fill="#FFFFFF" stroke="#FAC775" stroke-width="0.5"/>
+<text class="tb" x="523" y="362" text-anchor="middle" dominant-baseline="central">权限过滤</text>
+
+<!-- 算力层 -->
+<text class="tl" x="20" y="440">算力层</text>
+<rect x="94" y="408" width="492" height="76" rx="10" fill="#F1EFE8" stroke="#D3D1C7" stroke-width="0.5"/>
+<rect x="106" y="422" width="110" height="48" rx="8" fill="#FFFFFF" stroke="#D3D1C7" stroke-width="0.5"/>
+<text class="tb" x="161" y="446" text-anchor="middle" dominant-baseline="central">GPU 与显存</text>
+<rect x="228" y="422" width="110" height="48" rx="8" fill="#FFFFFF" stroke="#D3D1C7" stroke-width="0.5"/>
+<text class="tb" x="283" y="446" text-anchor="middle" dominant-baseline="central">推理引擎</text>
+<rect x="350" y="422" width="110" height="48" rx="8" fill="#FFFFFF" stroke="#D3D1C7" stroke-width="0.5"/>
+<text class="tb" x="405" y="446" text-anchor="middle" dominant-baseline="central">容器与编排</text>
+<rect x="472" y="422" width="102" height="48" rx="8" fill="#FFFFFF" stroke="#D3D1C7" stroke-width="0.5"/>
+<text class="tb" x="523" y="446" text-anchor="middle" dominant-baseline="central">运行监控</text>
+
+<!-- 运营层竖条 -->
+<text class="tn" x="627" y="66" text-anchor="middle">运营层</text>
+<rect x="594" y="74" width="66" height="410" rx="10" fill="#FBEAF0" stroke="#F4C0D1" stroke-width="0.5"/>
+<rect x="602" y="88" width="50" height="52" rx="8" fill="#FFFFFF" stroke="#F4C0D1" stroke-width="0.5"/>
+<text class="tb" x="627" y="114" text-anchor="middle" dominant-baseline="central">评测</text>
+<rect x="602" y="180" width="50" height="52" rx="8" fill="#FFFFFF" stroke="#F4C0D1" stroke-width="0.5"/>
+<text class="tb" x="627" y="206" text-anchor="middle" dominant-baseline="central">成本</text>
+<rect x="602" y="272" width="50" height="52" rx="8" fill="#FFFFFF" stroke="#F4C0D1" stroke-width="0.5"/>
+<text class="tb" x="627" y="298" text-anchor="middle" dominant-baseline="central">安全</text>
+<rect x="602" y="364" width="50" height="52" rx="8" fill="#FFFFFF" stroke="#F4C0D1" stroke-width="0.5"/>
+<text class="tb" x="627" y="390" text-anchor="middle" dominant-baseline="central">值班</text>
+<text class="tn" x="627" y="452" text-anchor="middle">无外包</text>
+
+<text class="tm" x="20" y="512">每格是一个技术类别，不是一个产品。反过来照着某个产品的功能清单去凑架构，是最常见的被动选型。</text>
+<text class="tm" x="20" y="532">五层构成调用链路，运营层贯穿其间；本图只画"有什么"，第 1 至第 6 篇各展开一层"怎么选"。</text>
+</svg>
