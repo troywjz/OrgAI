@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 680 576" role="img">
+<title>一次 AI 调用的背后：六层视图</title>
+<desc>自上而下为业务入口、应用层、服务层、模型层、数据层、算力层，底层为贯穿各层的运营层。编号自底向上，与网络分层和云服务惯例一致。</desc>
+<defs>
+  <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M2 1L8 5L2 9" fill="none" stroke="#888780" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </marker>
+  <symbol id="i-app" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></g></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l8.5 4.7L12 12.9 3.5 8.2z"/><path d="M3.5 12.7L12 17.4l8.5-4.7"/><path d="M3.5 16.9L12 21.6l8.5-4.7"/></g></symbol>
+  <symbol id="i-net" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/><path d="M7.5 7.5l3 3M16.5 7.5l-3 3M10.5 13.5l-3 3M13.5 13.5l3 3"/></g></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></g></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="1.5"/><rect x="10.5" y="10.5" width="3" height="3"/><path d="M4 10h3M4 14h3M17 10h3M17 14h3M10 4v3M14 4v3M10 17v3M14 17v3"/></g></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 2.8v5.9c0 4.3-3 7.3-7 9.3-4-1.9-7-5-7-9.3V5.8z"/><path d="M9.3 11.8l2 2 3.6-4"/></g></symbol>
+  <style>
+    text{font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;text-rendering:geometricPrecision}
+    .tt{font-size:16px;font-weight:500;fill:#2C2C2A}
+    .ts{font-size:12px;fill:#5F5E5A}
+    .th{font-size:14px;font-weight:500;fill:#2C2C2A}
+    .num{font-size:12px;font-weight:500;fill:#fff}
+  </style>
+</defs>
+<text class="tt" x="340" y="28" text-anchor="middle">一次 AI 调用的背后：六层视图</text>
+<text class="ts" x="340" y="48" text-anchor="middle">六层是解释地图，不是建设清单；每层都有「用现成的、租用、自建」三种获得方式</text>
+<rect x="40" y="62" width="600" height="38" rx="8" fill="none" stroke="#888780" stroke-width="0.5" stroke-dasharray="4 3"/>
+<text class="ts" x="340" y="81" text-anchor="middle" dominant-baseline="central">入口 · 业务系统与用户：OA、门户、客服、移动端</text>
+<path d="M340 102v8" fill="none" stroke="#888780" stroke-width="1" marker-end="url(#ar)"/>
+<rect x="40" y="116" width="600" height="62" rx="10" fill="#E6F1FB" stroke="#B5D4F4" stroke-width="0.5"/>
+<circle cx="66" cy="147" r="13" fill="#185FA5"/>
+<text class="num" x="66" y="147" text-anchor="middle" dominant-baseline="central">5</text>
+<use href="#i-app" x="94" y="135" width="24" height="24" color="#185FA5"/>
+<text class="th" x="132" y="141">应用层</text>
+<text class="ts" x="132" y="162">把能力嵌进具体业务动作</text>
+<text class="ts" x="620" y="147" text-anchor="end" dominant-baseline="central">现成产品 · 低代码组装 · 自研</text>
+<rect x="40" y="188" width="600" height="62" rx="10" fill="#E1F5EE" stroke="#9FE1CB" stroke-width="0.5"/>
+<circle cx="66" cy="219" r="13" fill="#0F6E56"/>
+<text class="num" x="66" y="219" text-anchor="middle" dominant-baseline="central">4</text>
+<use href="#i-layers" x="94" y="207" width="24" height="24" color="#0F6E56"/>
+<text class="th" x="132" y="213">服务层</text>
+<text class="ts" x="132" y="234">把模型变成稳定可调用的服务</text>
+<text class="ts" x="620" y="219" text-anchor="end" dominant-baseline="central">云托管推理 · 开源网关 · 平台采购</text>
+<rect x="40" y="260" width="600" height="62" rx="10" fill="#EEEDFE" stroke="#CECBF6" stroke-width="0.5"/>
+<circle cx="66" cy="291" r="13" fill="#534AB7"/>
+<text class="num" x="66" y="291" text-anchor="middle" dominant-baseline="central">3</text>
+<use href="#i-net" x="94" y="279" width="24" height="24" color="#534AB7"/>
+<text class="th" x="132" y="285">模型层</text>
+<text class="ts" x="132" y="306">提供理解、生成与预测能力</text>
+<text class="ts" x="620" y="291" text-anchor="end" dominant-baseline="central">云端 API · 开源自部署 · 微调</text>
+<rect x="40" y="332" width="600" height="62" rx="10" fill="#FAEEDA" stroke="#FAC775" stroke-width="0.5"/>
+<circle cx="66" cy="363" r="13" fill="#854F0B"/>
+<text class="num" x="66" y="363" text-anchor="middle" dominant-baseline="central">2</text>
+<use href="#i-db" x="94" y="351" width="24" height="24" color="#854F0B"/>
+<text class="th" x="132" y="357">数据层</text>
+<text class="ts" x="132" y="378">把内部资料变成可用的知识</text>
+<text class="ts" x="620" y="363" text-anchor="end" dominant-baseline="central">数据平台扩展 · 知识库产品 · 自建</text>
+<rect x="40" y="404" width="600" height="62" rx="10" fill="#F1EFE8" stroke="#D3D1C7" stroke-width="0.5"/>
+<circle cx="66" cy="435" r="13" fill="#5F5E5A"/>
+<text class="num" x="66" y="435" text-anchor="middle" dominant-baseline="central">1</text>
+<use href="#i-cpu" x="94" y="423" width="24" height="24" color="#5F5E5A"/>
+<text class="th" x="132" y="429">算力层</text>
+<text class="ts" x="132" y="450">提供 GPU、网络与机房条件</text>
+<text class="ts" x="620" y="435" text-anchor="end" dominant-baseline="central">云算力租用 · 一体机 · 自建机房</text>
+<rect x="40" y="476" width="600" height="62" rx="10" fill="#EAF3DE" stroke="#C0DD97" stroke-width="0.5"/>
+<circle cx="66" cy="507" r="13" fill="#3B6D11"/>
+<text class="num" x="66" y="507" text-anchor="middle" dominant-baseline="central">6</text>
+<use href="#i-shield" x="94" y="495" width="24" height="24" color="#3B6D11"/>
+<text class="th" x="132" y="501">运营层（贯穿各层）</text>
+<text class="ts" x="132" y="522">评测、监控、成本、安全与责任</text>
+<text class="ts" x="620" y="507" text-anchor="end" dominant-baseline="central">平台自带 · 自建评测 · 制度文件</text>
+<text class="ts" x="340" y="556" text-anchor="middle">编号自底向上对应依赖顺序；大多数组织只需亲自管理其中两三层，其余租用或使用现成产品。</text>
+</svg>

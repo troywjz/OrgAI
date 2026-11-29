@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 680 372" role="img">
+<title>模型网关：一个入口，多个后端</title>
+<desc>左侧应用只认识网关暴露的业务模型名；网关内部完成鉴权分组、模型名映射、调度与留痕；右侧云端 API 与本地部署模型在网关看来都是渠道。</desc>
+<defs>
+  <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M2 1L8 5L2 9" fill="none" stroke="#888780" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </marker>
+  <style>
+    text{font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;text-rendering:geometricPrecision}
+    .tt{font-size:14px;font-weight:500;fill:#2C2C2A}
+    .tm{font-size:12px;fill:#5F5E5A}
+    .tb{font-size:12px;fill:#2C2C2A}
+    .tl{font-size:11px;fill:#5F5E5A}
+  </style>
+</defs>
+<text class="tt" x="340" y="26" text-anchor="middle">模型网关：一个入口，多个后端</text>
+<text class="tm" x="340" y="46" text-anchor="middle">应用只认识业务模型名；换成哪家模型，是网关里的一次配置</text>
+
+<text class="tl" x="40" y="84">应用</text>
+<rect x="40" y="96" width="110" height="44" rx="8" fill="#E6F1FB" stroke="#B5D4F4" stroke-width="0.5"/>
+<text class="tb" x="95" y="118" text-anchor="middle" dominant-baseline="central">OA 助手</text>
+<rect x="40" y="156" width="110" height="44" rx="8" fill="#E6F1FB" stroke="#B5D4F4" stroke-width="0.5"/>
+<text class="tb" x="95" y="178" text-anchor="middle" dominant-baseline="central">客服问答</text>
+<rect x="40" y="216" width="110" height="44" rx="8" fill="#E6F1FB" stroke="#B5D4F4" stroke-width="0.5"/>
+<text class="tb" x="95" y="238" text-anchor="middle" dominant-baseline="central">文档处理</text>
+
+<path d="M150 118h22" fill="none" stroke="#888780" stroke-width="1" marker-end="url(#ar)"/>
+<path d="M150 178h22" fill="none" stroke="#888780" stroke-width="1" marker-end="url(#ar)"/>
+<path d="M150 238h22" fill="none" stroke="#888780" stroke-width="1" marker-end="url(#ar)"/>
+
+<rect x="180" y="76" width="260" height="250" rx="12" fill="#EEEDFE" stroke="#CECBF6" stroke-width="0.5"/>
+<text class="tt" x="310" y="98" text-anchor="middle" fill="#3C3489">模型网关（统一入口）</text>
+<rect x="196" y="112" width="228" height="42" rx="6" fill="#FFFFFF" stroke="#CECBF6" stroke-width="0.5"/>
+<text class="tb" x="310" y="133" text-anchor="middle" dominant-baseline="central">鉴权 · 令牌 · 分组 · 配额</text>
+<rect x="196" y="162" width="228" height="42" rx="6" fill="#FFFFFF" stroke="#CECBF6" stroke-width="0.5"/>
+<text class="tb" x="310" y="183" text-anchor="middle" dominant-baseline="central">模型名映射：业务名 → 具体模型</text>
+<rect x="196" y="212" width="228" height="42" rx="6" fill="#FFFFFF" stroke="#CECBF6" stroke-width="0.5"/>
+<text class="tb" x="310" y="233" text-anchor="middle" dominant-baseline="central">调度：权重 · 重试 · 熔断 · 降级</text>
+<rect x="196" y="262" width="228" height="42" rx="6" fill="#FFFFFF" stroke="#CECBF6" stroke-width="0.5"/>
+<text class="tb" x="310" y="283" text-anchor="middle" dominant-baseline="central">计量 · 计费 · 调用留痕</text>
+
+<path d="M440 118h22" fill="none" stroke="#888780" stroke-width="1" marker-end="url(#ar)"/>
+<path d="M440 178h22" fill="none" stroke="#888780" stroke-width="1" marker-end="url(#ar)"/>
+<path d="M440 238h22" fill="none" stroke="#888780" stroke-width="1" marker-end="url(#ar)"/>
+
+<text class="tl" x="470" y="84">渠道（在网关看来都一样）</text>
+<rect x="470" y="96" width="170" height="40" rx="8" fill="#FAEEDA" stroke="#FAC775" stroke-width="0.5"/>
+<text class="tb" x="555" y="116" text-anchor="middle" dominant-baseline="central">云端 API A</text>
+<rect x="470" y="148" width="170" height="40" rx="8" fill="#FAEEDA" stroke="#FAC775" stroke-width="0.5"/>
+<text class="tb" x="555" y="168" text-anchor="middle" dominant-baseline="central">云端 API B（备用）</text>
+<rect x="470" y="200" width="170" height="40" rx="8" fill="#EAF3DE" stroke="#C0DD97" stroke-width="0.5"/>
+<text class="tb" x="555" y="220" text-anchor="middle" dominant-baseline="central">本地模型 · 副本 1</text>
+<rect x="470" y="252" width="170" height="40" rx="8" fill="#EAF3DE" stroke="#C0DD97" stroke-width="0.5"/>
+<text class="tb" x="555" y="272" text-anchor="middle" dominant-baseline="central">本地模型 · 副本 2</text>
+
+<text class="tm" x="340" y="352" text-anchor="middle">本地部署的模型只要提供兼容接口，接入方式与云端 API 没有区别</text>
+</svg>

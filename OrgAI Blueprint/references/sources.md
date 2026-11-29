@@ -35,3 +35,7 @@
 | S017 | FAQ about Google Trends data；搜索样本及归一化说明 | Google | 持续更新 | [官方帮助](https://support.google.com/trends/answer/4365533?hl=en-GB) | 01 | 已核实 2026-10-30 |
 | S018 | 百度指数帮助；搜索指数及数据口径说明 | 百度 | 持续更新 | [官方帮助](https://index.baidu.com/Helper) | 01 | 已核实 2026-10-30 |
 | S019 | Change the data in an existing chart；PowerPoint 图表数据编辑说明，具体树图版本与嵌入方式仍需测试 | Microsoft | 持续更新 | [官方支持文档](https://support.microsoft.com/en-gb/powerpoint/change-the-data-in-an-existing-chart) | 01 | 已核实 2026-10-30 |
+| S020 | 生成式人工智能服务管理暂行办法；面向境内公众提供生成式AI服务的管理要求，含生成内容标识（第十二条）、舆论属性或社会动员能力服务的安全评估与算法备案（第十七条）；仅内部研发应用未向公众提供的不适用（第二条） | 国家网信办等七部门 | 2023 | [网信办官方全文](http://www.cac.gov.cn/2023-07/13/c_1690898327029107.htm) | 04、08 | 已核实 2026-11-01 |
+| S021 | New API；自托管 LLM 网关，提供兼容 OpenAI / Claude / Gemini 的接口、模型路由、访问控制、用量与成本核算；许可证为 GNU AGPL-3.0（仓库 LICENSE 已核对），远程使用条款需按实际用法评估 | QuantumNous | 持续更新 | [官方仓库](https://github.com/QuantumNous/new-api) | 04 | 已核实 2026-11-01 |
+| S022 | LiteLLM；以 OpenAI 格式调用多家模型的开源网关与路由组件，含负载均衡、降级、重试、预算与花费追踪；许可证为 MIT（`enterprise/` 目录除外，仓库 LICENSE 已核对） | BerriAI | 持续更新 | [官方仓库](https://github.com/BerriAI/litellm) | 04 | 已核实 2026-11-01 |
+| S023 | One API；以标准 OpenAI 格式访问多家模型的接口管理与分发系统，单可执行文件、提供容器镜像；许可证为 MIT，并附要求页面保留署名与项目链接的附加条件（仓库说明已核对） | 项目作者 songquanpeng | 持续更新 | [官方仓库](https://github.com/songquanpeng/one-api) | 04 | 已核实 2026-11-01 |
